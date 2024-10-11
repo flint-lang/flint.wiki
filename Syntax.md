@@ -706,24 +706,14 @@ data Distance:
         assertArgument(increment, increment > 0, "The increment must be greater than zero!");
 ```
 
-This ensures that any given data can only be instantiated with the correct data passed
-to it, and is easy to read too. The syntax for the assertion is
-`assertArgument(_argument_, _condition_, _messageIfConditionFails_)`.
+This ensures that any given data can only be instantiated with the correct data passed to it, and is easy to read too. The syntax for the assertion is `assertArgument(_argument_, _condition_, _messageIfConditionFails_)`.
 
-Giving the argument to the method is mandatory, it wouldn't have any difference from
-`assertTrue` if it would not act upon an argument. Giving the argument also enables
-the compiler to give a warning when the argument is not used inside the condition.
-Also, only enabling the `asseerArgument` method here simplyfies the parsing step,
-otherwise all assertXYZ methode would be valid and that is more complicated to
-integrate into the initialisation step.
+Giving the argument to the method is mandatory, it wouldn't have any difference from `assertTrue` if it would not act upon an argument. Giving the argument also enables the compiler to give a warning when the argument is not used inside the condition. 
+Also, only enabling the `asseerArgument` method here simplyfies the parsing step, otherwise all assertXYZ methode would be valid and that is more complicated to integrate into the initialisation step.
 
-BUT this does not (yet) fix an emerging issue: what if the data's integrity should not
-only be ensured when initializing the data, but everytime it gets changed? This can
-easily be achieved (even alongside the existing `assertArgument` method), but i think
-it is best if this gets replaced by the new system.
+BUT this does not (yet) fix an emerging issue: what if the data's integrity should not only be ensured when initializing the data, but everytime it gets changed? This can easily be achieved (even alongside the existing `assertArgument` method), but i think it is best if this gets replaced by the new system.
 
-There are two (and a half) possibilities how to implement this. The first possibility
-is, to declare all asserts directly when declaring the variables.
+There are two (and a half) possibilities how to implement this. The first possibility is, to declare all asserts directly when declaring the variables.
 
 ```rs
 // Directly at the data declaration, making it somewhat confusing if the data class gets bigger
@@ -736,8 +726,7 @@ data Distance:
     Distance(length, incrememt);
 ```
 
-This brings the mayor advantage of simplicity. The assert can be written directly under the
-variable, without a need to reference the variable or with a complicated method name. 
+This brings the mayor advantage of simplicity. The assert can be written directly under the variable, without a need to reference the variable or with a complicated method name. 
 A simple `assert(...)` is enough.
 
 The socond possibility is, to declare all asserts stacked below the constructor.
@@ -751,10 +740,9 @@ data Distance:
     assert(length, length > 0, "Length must...");
 ```
 
-I do *not* like this approach whatsoever. Its not easy to read and long to write. The third option
-is way better and on par with the first one: to use two different methods in the constructor, where 
-`assertArgument` will be called when constructing the data and `assertVar` will be called whenever 
-the variable changes. 
+I do *not* like this approach whatsoever. Its not easy to read and long to write. Ultimately the `assert` statements below the constructor would be very clunky, which variables have which assertions will be unclear, where the constructor is written inside all of these asserts will be unclear, and so on. Overall, a _really_ bad approach.
+
+The third option is way better and on par with the first one: to use two different methods in the constructor, where `assertArgument` will be called when constructing the data and `assertVar` will be called whenever the variable changes, but is not called `assertVar` but just `assert`. 
 
 ```rs
 // All in the constructor
@@ -767,9 +755,7 @@ data Distance:
         ...
 ```
 
-There can also be used a middleground option, where variable specific asserts are written at the
-variables with a simple `assert` and constructor specific asserts are written with `assertArgument`.
-This needs to be discussed furrher. My favourite is the simple assert + constructor asserts.
+There can also be used a middleground option, where variable specific asserts are written at the variables with a simple `assert` and constructor specific asserts are written with `assertArgument`. This needs to be discussed furrher. My favourite is the simple assert + constructor asserts.
 
 ```rs
 // The middle ground
@@ -781,11 +767,11 @@ data Distance:
         assert(increment > 0, "The increment must be greater than zero!");
     Distance(length, increment):
         /** 
-        The other asserts will still be checked, but because the condition of the assertion relies
-        on the information of both 'increment' and 'length', the order of execution can
-        not be ensured, leading to different results depending on which of the arguments
-        gets checked first. Also declaring the assertion in the constructor
-        ensures that the values of the constructors arguments will be used in the condition.
+        In general, asserts get checked from left to right. In this case, all asserts for _length_ get checked before the asserts of _increment_. Because the increment depends on the length it is useful to put the increment to the right of the length inside the constructor. 
+
+        If an assertArgument exists, it will be checked before the "normal" variable asserts (declared above). In this case, the assertArgument is redundand and this assertion _should_ lead to a warning from either the compiler or the lsp, because the condition is the same as above.
+
+        There _should_ ultimately exist a way to override variable asserts with argument asserts, so that variable asserts are for "runtime changes" and argument asserts are for construction. Maybe a value is not allowed to be inserted as 'null' but it is allowed to be initialized as such, for example.
         */
         assertArgument(increment, increment < length, "The increment must be smaller than the length!");
 ```
