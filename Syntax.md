@@ -41,7 +41,7 @@
             - [Data](#data)
             - [Func](#func)
             - [Entity](#entity)
-    - [Links](#links)
+    - [Links: Inheritance but different](#links-inheritance-but-different)
         - [Inheritance in Java](#inheritance-in-java)
         - [Inheritance in Flint](#inheritance-in-flint)
             - [Expanding the 'func' construct](#expanding-the-func-construct)
@@ -983,7 +983,7 @@ I think this would be even nicer.
 
 _DISCUSSION_: What if one data has to be completely default and the other only a few varibles have to be? 
 
-## Links
+## Links: Inheritance but different
 
 It is not possible to get direct inheritance of objects in flint. However, it is possible to `link` methods to one another. In the following it is explained how it works and when and how it can and should be used. In its base form, a `link` is nothing more than rerouting method calls. It has a few trick up its sleeve, which can be very powerful, if used correctly.
 
