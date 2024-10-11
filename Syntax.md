@@ -27,6 +27,8 @@
         - [Handled Exceptions without boilerplate if statement](#handled-exceptions-without-boilerplate-if-statement)
         - [Custom Handled Exceptions](#custom-handled-exceptions)
         - [Avoided Exceptions (early return)](#avoided-exceptions-early-return)
+        - [Rust-like exceptions](#rust-like-exceptions)
+        - [Assertions instead of errors](#assertions-instead-of-errors)
     - [Type casting](#type-casting)
 - [Advanced Language Constructs](#advanced-language-constructs)
     - [OOP + DOP = DCP](#oop--dop--dcp)
@@ -444,6 +446,61 @@ flint result = divide(2, 0);
 print(result);
 // This will print 'Dividing by 0 is generally a bad idea. Please don't.' and 'null' without an error being thrown
 ```
+
+### Rust-like exceptions
+
+To make use of the ability of errors to be variables, which do not break the flow of operation, i had an idea for exceptions.  
+What if a function can throw errors by the programer and every possible thrown error _has_ to be handled in order to be able to compile the program.  
+This would look like the following:
+
+```rs
+#throws NULL_DIVISION, NaN
+def divide(float f1, f2) -> float:
+    if f2 == 0:
+        throw(NULL_DIVISION, "text");
+    if f1 == NaN or f2 == NaN:
+        throw(NaN, " text");
+    
+    return f1 / f2;
+
+flint result = divide(1, 0) catch err:
+    NULL_DIVISION:
+        printerr(err.message);
+    NaN:
+        result = 0;
+```
+
+The occured error will be something like an enum, where the enum, lets call it `ErrEnum` will have the values `NULL_DIVISION` and `NaN` and every error which _could_ occur has to ve dealt with. When the error is not defined in the functions signature and/or not explicitly thrown inside the method, and the error is not part of the `ErrEnum`, it will just be re-thrown creating a stack trace.  
+
+Below is a second, a bit different approach to error handling, which does rel, on the builtin throwing abilities of the language.
+
+```rs
+#throws NULL_DIVISION
+def divide(flint f1, f2) -> flint:
+    return f1 / f2;
+
+result := divide(1, 0) catch err:
+    NULL_DIVISION:
+        printWarn("Tried to divide by zero. 'result' will now be infinite.");
+        result = err.lhs > 0 ? INF : -INF;
+```
+
+In this case, the error of type `NULL_DIVISION` holds the data of the left hand side of the division. The right side is obviously zero. This data can be accessed via the error varible.  
+
+### Assertions instead of errors
+
+Another way of habdling errors is to just...don't. It may seem silly at first glance, but it just is another way of thinking about errors. When, for example, not an error gets thrown when we divide by zero, but instead assert that the function divide will never recieve a zero value divisor the program structure alters.
+
+```rs
+def divide(flint f1, f2) -> flint:
+    assertArg(f2, f2 != 0, "Called 'divide' with a divisor of zero!");
+    return f1 / f2;
+
+result := divide(1, 0);
+```
+
+This will not throw an NULL_DIVISION error because it never gets to the part where the line executes. Instead it throws an assertion error, which does not mean "something out of your control went wrong" but means "you fucked up because this function should not have been called with these parameter values in the first place!", which is very different.  
+In the end, i think we will have to implement both ways of doing it. But often times, like in this example, assertions are more beneficial than throwing errors.
 
 ## Type casting
 
