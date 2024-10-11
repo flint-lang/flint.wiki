@@ -797,7 +797,7 @@ but i think instead of making a separate function for negating the condition one
 
 #### func
 
-By default, every method declare in a func is declared as `public`, so it is visible from everywhere outside that func construct. Because a func construct acts upon data, these methods are only accessible from inside ab entity utilizing the func construct. 
+By default, every method declared in a func is declared as `public`, so it is visible from everywhere outside that func construct. Because a func construct acts upon data, these methods are only accessible from inside an entity utilizing the func construct. 
 
 ```rs
 data SomeData:
@@ -818,8 +818,7 @@ entity SomeEntity:
     SomeEntity(SomeData);
 ```
 
-If a method has to be visible everywhere, it has to be declared as `const`, making it a true 
-black-box. If a func construct does not act upon any data, it can be declared as `const` directly. 
+If a method has to be visible everywhere, it has to be declared as `const`, making it a true black-box. If a func construct does not act upon any data, it can be declared as `const` directly. 
 
 ```rs
 func SomeFunc requires(SomeData sd):
@@ -856,35 +855,133 @@ const func SomeFunc:
         return sum;
 ```
 
-If any method inside a func construct is wanted to be declared private, the method name has to
-start with an underscore (`_`).
+If any method inside a func construct is wanted to be declared private, the method name has to start with an underscore (`_`).
 
 ```rs
 func SomeFunc requires(SomeData sd):
     def getMean() -> flint:
         return _calcMean();
-    
-    def _calcSum() -> flint:
-        return sd.someFlint + sd.someInt;
 
     def _calcMean() -> flint:
         return _calcSum() / 2;
+    
+    def _calcSum() -> flint:
+        return sd.someFlint + sd.someInt;
 ```
 
 #### entity
 
+When initializing an entity in, for example, the main method, the initialization is _very_ verbose. For the `data`, `func` and `entity` constructs:
+
+```rs
+data Position:
+    flint x;
+    flint y;
+    flint z;
+    Vector(x, y, z);
+
+data Translation:
+    flint speed;
+    flint acc;
+    Translation(speed, acc);
+
+func FVector requires(Position pos):
+    def movePosition(flint x, y, z):
+        pos.x += x;
+        pos.y += y;
+        pos.z += z;
+
+func FTranslation requires(Translation trans);
+    def setSpeed(flint speed):
+        trans.speed = speed;
+
+entity Player:
+    data:
+        Position, Translation;
+    func:
+        FVector, FTranslation;
+    Player(Position, Translation);
+```
+
+With these easy enough data classes, the constructors look like this:
+
+```rs
+def main():
+    Position pos = Position(0.0, 1.0, 2.0);
+    Translation trans = Translation(10.0, -9.81);
+    Player player = Player(Position(2.0, 3.0, 4.0), Translation(-5.0, 12.1));
+```
+
+The verbosity of these constructors can be reduced by using type inference
+
+```rs
+def main():
+    pos := Position(0.0, 1.0, 2.0);
+    trans := Translation(10.0, -9.81);
+    player := Player(Position(2.0, 3.0, 4.0), Translation(-5.0, 12.1));
+```
+
+The order in which the data has to be written into the entity is fixed, it is declared inside the constructor for the entity itself. If the order is fixed and the argument count for each data construct is fixed, then the data names can be left away, right? This would result in:
+
+```rs
+def main():
+    pos := Position(0.0, 1.0, 2.0);
+    trans := Translation(10.0, -9.81);
+    player := Player(2.0, 3.0, 4.0, -5.0, 12.1);
+```
+
+It is much more compact than the previous approach, but is it better?  
+_DISCUSSION_  
+A feature which can be implemented are _default values_ for data, which in itself would make the constructors less verbose.
+
+```rs
+data Position:
+    flint x = 0.0;
+    flint y = 0.0;
+    flint z = 0.0;
+    Position(x, y, z);
+
+data Translation:
+    flint speed = 0.0;
+    flint acc;
+    Translation(speed, acc);
+
+def main():
+    pos := Position(_, 2.0, _);
+    trans := Translation(_, 10.0);
+```
+
+Because the data links the first argument tight to its variable `x` it can be checked if it has an default value set or not. If it does, the `_` is allowed to be used to clarify that `x` should be initilized with it's default value.  
+If all variables of a given data construct have default values assigned to them, the constructor can be simplified even more:
+
+```rs
+def main():
+    pos := Position(_);
+    // Leads to an lsp / compile error because acc has no default value assigned to it
+    trans := Translation(_); 
+```
+
+With the underscore to sinify the use of the default values, the construction of entities can be simplified too:
+
+```rs
+def main():
+    // This only works when on _all_ data constructs used for the player, default 
+    // values are set. We will pretend here, that the acc has an default value of 0.0
+    player := Player(_);
+    // The constructor before the "verbosity optimization":
+    Player player = Player(Position(2.0, 3.0, 4.0), Translation(-5.0, 12.1));
+```
+
+Alternatively, instead of using an underscore when _all_ variables have to use their default values, the braces could be left empty too (`Player()` instead of `Player(_)`). I think this would be even nicer.  
+_DISCUSSION_: What if one data has to be completely default and the other only a few varibles have to be? 
+
 ## Links
 
-It is not possible to get direct inheritance of objects in flint. However, it is possible
-to `link` methods to one another. In the following it is explained how it works and when
-and how it can and should be used. In its base form, a `link` is nothing more than
-rerouting method calls. It has a few trick up its sleeve, which can be very powerful, if
-used correctly.
+It is not possible to get direct inheritance of objects in flint. However, it is possible to `link` methods to one another. In the following it is explained how it works and when and how it can and should be used. In its base form, a `link` is nothing more than rerouting method calls. It has a few trick up its sleeve, which can be very powerful, if used correctly.
 
 ### Inheritance in Java
 
-In Java, for example, inheritance is made directly, like in most OOP languages. Here is an
-example with two classes.
+In Java, for example, inheritance is made directly, like in most OOP languages. Here is an example with two classes.
 
 ```java
 class Machine {
@@ -907,12 +1004,7 @@ class CNC extends Machine {
 }
 ```
 
-This is a very easy and not very useful example. But it gets the point across. A method can
-be overwritten in child classes extending from this class. All the variables of the parent
-class (if not declared `private`) can be accessed in the child class and the overwritten
-method can also be accessed. The class `CNC` is tied closely to its parent `Machine`. If,
-for example, the parent of the `CNC` Machine wants to be changed, a big rewrite will be
-needed when the machine grows.
+This is a very easy and not very useful example. But it gets the point across. A method can be overwritten in child classes extending from this class. All the variables of the parent class (if not declared `private`) can be accessed in the child class and the overwritten method can also be accessed. The class `CNC` is tied closely to its parent `Machine`. If, for example, the parent of the `CNC` Machine wants to be changed, a big rewrite will be needed when the machine grows.
 
 ### "Inheritance" in Flint
 
@@ -953,14 +1045,11 @@ entity CNC:
     CNC(CNCData);
 ```
 
-As seen, the classes Machine and CNC are completely decoupled from one another (for now).
-There are several approaches how the two classes can be interweaved to another.
+As seen, the classes Machine and CNC are completely decoupled from one another (for now). There are several approaches how the two classes can be interweaved to another.
 
 #### Expanding the 'func' construct
 
-One example of how the data from the other class could be accessed is with adding the data
-description to the entity and the func constructs (Every construct that has not changed is
-not noted here, but above):
+One example of how the data from the other class could be accessed is with adding the data description to the entity and the func constructs (Every construct that has not changed is not noted here, but above):
 
 ```rs
 func CNCUtils requires(CNCData cncData, MachineData machineData):
@@ -976,9 +1065,7 @@ entity CNC:
     CNC(MachineData, CNCData);
 ```
 
-The problems seemed solved, yay, but there is a ***big*** problem. There is no way to
-access the MachineUtils methods from within the CNC class because in the CNC entity the
-MachineUtils are not added as a func dependency yet. 
+The problems seemed solved, yay, but there is a ***big*** problem. There is no way to access the `MachineUtils` methods from within the CNC class because in the CNC entity the `MachineUtils` are not added as a func dependency yet. 
 
 #### Expanding the 'entity' construct
 
@@ -993,18 +1080,12 @@ entity CNC:
     CNC(MachineData, CNCData);
 ```
 
-Ok, now for a CNC entity both the `CNCUtils` and the `MachineUtils` methods can be accessed
-from outside. But the `MachineUtils` methods cannot be accessed from within the
-`CNCUtils`class and they also cannot be overwritten. This means, that a method with the
-same signature can not coexist within the MachineUtils and CNCUtils classes, because there
-would be a conflict when trying to call one of the methods: which method should be called?
+Ok, now for a `CNC` entity both the `CNCUtils` and the `MachineUtils` methods can be accessed from outside. But the `MachineUtils` methods cannot be accessed from within the `CNCUtils` class and they also cannot be overwritten. This means, that a method with the same signature can not coexist within the MachineUtils and CNCUtils classes, because there would be a conflict when trying to call one of the methods: which method should be called?  
 In flint, there is no definite order of inheritance, thus a different solution has to be found.
 
 #### Introducing Links
 
-The solution to the problem of `indefintite inheritance order` can be solved with the use
-of `links`. A `Link` is a descriptive way of describing a call-connection between methods,
-similar to the concept of `dynamic binding` in java.
+The solution to the problem of `indefintite inheritance order` can be solved with the use of `links`. A `Link` is a descriptive way of describing a call-connection between methods, similar to the concept of `dynamic binding` in java.
 `Links` can be used to specify a order of operation. Here is an example of using `link`:
 
 ```rs
@@ -1036,8 +1117,7 @@ entity CNC:
 ```
 
 Through this added line, the compiler now is informed that, whenever the method `makeSound`
-is called on an CNC entity instance, not the method from the func MachineUtils but the method
-from CNCUtils must be called. Here is the example of the object used in a main method:
+is called on an `CNC` entity instance, not the method from the func `MachineUtils` but the method from `CNCUtils` must be called. Here is the example of the object used in a main method:
 
 ```rs
 def main():
