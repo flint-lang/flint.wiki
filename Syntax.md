@@ -1,0 +1,1362 @@
+# Table of contents
+
+- [General file requirements](#general-file-requirements)
+- [Basic language constructs](#basic-language-constructs)
+    - [Comments](#comments)
+    - [DocCommments / Markdown Comments](#doccomments--markdown-comments)
+    - [Declaring a variable](#declaring-a-variable)
+    - [TODO: Ownership Borrowing](#to-do-further-adapt-this-idea-to-the-ownership-and-borrowing-system-from-rust)
+    - [Relational operators](#relational-operators)
+    - [Boolean operators](#boolean-operators)
+    - [If Statements](#if-statements)
+    - [Null Checks](#null-checks)
+    - [Loops](#loops)
+        - [While- and do until loops](#while--and-do-until-loops)
+        - [For Loops](#for-loops)
+            - ["Normal" for loop](#normal-for-loop)
+            - [Enhanced for loop](#enhanced-for-loop)
+    - [Functions](#functions)
+        - [Function Declaration](#function-declaration)
+        - [Function Calls](#function-calls)
+            - [Function without input parameters](#function-without-input-parameters)
+            - [Function without return values](#function-without-return-values)
+            - [Returning multiple variables](#returning-multiple-variables)
+    - [Errors](#errors)
+        - [Unhandled Exceptions](#unhandled-exceptions)
+        - [Handled Exceptions](#handled-exceptions)
+        - [Handled Exceptions without boilerplate if statement](#handled-exceptions-without-boilerplate-if-statement)
+        - [Custom Handled Exceptions](#custom-handled-exceptions)
+        - [Avoided Exceptions (early return)](#avoided-exceptions-early-return)
+    - [Type casting](#type-casting)
+- [Advanced Language Constructs](#advanced-language-constructs)
+    - [OOP + DOP = DCP](#oop--dop--dcp)
+        - [Introduction](#introduction)
+        - [Example](#example)
+            - [data classes](#data-classes)
+            - [func classes](#func-classes)
+            - [entity classes](#entity-classes)
+            - [main method](#main-method)
+        - [Conclusion](#conclusion)
+        - [Comparison with OOP (Java)](#comparison-with-oop-java)
+            - [Using only classes](#using-only-classes)
+            - [Using interfaces too](#using-interfaces-too)
+        - [Additional functionality in DOP](#additional-functionality-in-dop)
+            - [Data](#data)
+            - [Func](#func)
+            - [Entity](#entity)
+    - [Links](#links)
+        - [Inheritance in Java](#inheritance-in-java)
+        - [Inheritance in Flint](#inheritance-in-flint)
+            - [Expanding the 'func' construct](#expanding-the-func-construct)
+            - [Expanding the 'entity' construct](#expanding-the-wntity-construct)
+            - [Introducing Links](#introducing-links)
+            - [Calling 'super' methods](#calling-super-methods)
+    - [OOP Rules](#oop-rules)
+        - [(Un)ignored return values](#unignored-return-values)
+    - [Arrays](#arrays)
+        - [Rectangle Arrays](#rectangle-arrays)
+        - [Jagged Arrays](#jagged-arrays)
+        - ['for all' operator](#for-all-operator)
+        - [Using the swap operator efficiently](#using-the-swap-operator-efficiently)
+
+# General file requirements
+
+```rs
+// Declare which namespace this file belongs to
+namespace org.flint;
+
+// Simple import
+use org.flint.util.ArrayList;
+
+// Import everything from a namespace
+use org.flint.util.*;
+
+// Import specific functions
+use save from de.leghast.io.SaveManager;
+
+// Import from local paths
+use "./DirectoryManager.flint";
+```
+
+# Basic language constructs
+
+## Comments
+
+```rs
+// This is a single line comment
+/*
+    This is a mutli line comment
+*/
+```
+
+## DocComments / Markdown Comments
+
+To document you code, e.g. what a method is doing, you can use a YAML inspired structure to do so.
+
+```rs
+/**
+Adds two numbers together
+
+Params:
+- x: The first number to add
+- y: The second number to add
+
+Returns:
+- int: The sum of `a` and `b`
+
+Author:
+- Julius Grünberg
+*/
+def add(int x, y) -> int:
+    return x + y;
+```
+
+## Declaring a variable
+
+Declaring a variable is pretty straight forward:
+You can either explicitly declare it with a type or use type inferring.
+You also don't have to initialise the variable straight away.
+
+It is also possible to declare several variables in one row, explicit and implicit.
+When using this feature explicitly you can only declare variables of the same type. This
+does not apply to the implicit version.
+
+```rs
+// Type explicit declaration
+int i = 4;
+
+// Type implicit declaration (type inferral)
+i := 4;
+
+// Multiple explicit declarations in one line. This is only possible whilst using one single type
+int i, j, k = 1, 2, 3;
+
+// Multiple implicit declarations in one line.
+i, j, k := 1, "Test", 3.14;
+```
+
+## TO-DO: Further adapt this idea to the Ownership and Borrowing system from Rust
+
+When assigning a value to a variable you make the variable the owner of the value. If you
+assign the variable to another variable you change the owner of the variable.
+The first variable will now no longer have a value. You can borrow references to this value
+to methods.
+
+```rs
+int i = 4; // i is set to 4
+
+int j = i; // j is set to the value of i; i is now null and j is 4
+```
+
+It is possible to swap two variables with just a single operation. Note that the values of
+two variables can only be swapped when the variables have the same type.
+
+```rs
+int i = 4;
+int j = 7;
+
+i <-> j;
+```
+
+## Relational operators
+
+Flint supports relational operators, like every modern programing language. Unlike most programing laguages, the `flint` data type, which is more or less a `float` data type, supports the `==` and `!=` operators, and they work as expected.
+
+### int
+
+```rs
+print(1 == 0);  // prints 'false'
+print(1 != 0);  // prints 'true'
+print(1 > 0);   // prints 'true'
+print(1 >= 0);  // prints 'true;
+print(1 < 0);   // prints 'false'
+print(1 <= 0);  // prints 'false'
+```
+
+### flint
+
+```rs
+print(0.1 == 0.2);  // prints 'false'
+print(0.1 != 0.2);  // prints 'true'
+print(0.1 > 0.2);   // prints 'false'
+print(0.1 > 0.1);   // prints 'false'
+print(0.1 >= 0.2);  // prints 'false'
+print(0.1 >= 0.1);  // prints 'false'
+print(0.1 < 0.2);   // prints 'true'
+print(0.1 <= 0.1);  // prints 'false'
+print(0.1 <= 0.2);  // prints 'true'
+print(0.1 <= 0.1);  // prints 'false'
+
+print(0.1 + 0.2 == 0.3);    // prints 'true'
+```
+
+### str
+
+```rs
+print("ABC" == "BCD");  // prints 'false'
+print("ABC" == "ABC");  // prints 'true'
+print("ABC" != "BCD");  // prints 'true'
+print("ABC" != "ABC");  // prints 'false'
+```
+
+### bool
+
+```rs
+print(true == 1);   // prints 'idk man'
+print(true != 1);   // prints 'idk man'
+print(true < 1);    // prints 'idk man'
+print(true > 1);    // prints 'idk man'
+```
+
+## Boolean operators
+
+Flint supports the following boolean operators:
+
+```rs
+print(true and     false);  // prints 'false'
+print(true or      false);  // prints 'true'
+print(true and not false);  // prints 'true'
+print(true xor     false);  // prints 'true'
+print(true nand    false);  // prints 'true'
+print(true nor     false);  // prints 'false'
+print(true xnor    false);  // prints 'false'
+```
+
+## If-statements
+
+You can use if-statements to control the flow of you program.
+Each keyword should be followed by a code block, that is executed, when the condition is met.
+
+```rs
+int x = 4;
+
+bool isFour = false;
+
+// If-statement using code blocks
+if x == 4:
+    print("x is 4");
+    isFour = true;
+else:
+    print("x is not 4");
+    isFour = false;
+
+// If-statement using one line of code
+if x == 4: print("x is 4");
+else if x == 5: print("x is 5");
+else: print("x is not 4");
+    
+isFour = x == 4;
+```
+
+## Null checks
+
+You can use the if statement to check, if a variable is null.
+
+```rs
+if val:
+    print("Values is not null");
+else:
+    print("Value is null");
+```
+
+The variable var can be of any type. If `val == null`, the else part will be printed, if
+`val != null` the if part will be printed. This comes in very handy for evaluating errors.
+Note that `null` is not part of the boolean but rather the if syntax itself.
+
+## Loops
+
+### While- and Do-Until-Loops
+
+Loops are a great way to iterate over items and execute code with them.
+In a while loop the condition is checked before executing the code and executes the block
+while the condition is true.
+A do-until loop checks the condition after executing the code and executes the block until
+the condition is met(true).
+
+```rs
+x := 8;
+
+while x == 8:
+    // some code
+
+do:
+    // some code
+until x == 8;
+
+```
+
+### For loops
+
+#### "Normal" for loop
+
+```rs
+for i := 0; i < 10; i++: ...
+```
+
+`for ([INITIALISATION], [CONDITION], [ACTION]): [BODY]`
+
+#### Enhanced for loop
+
+```rs
+for index, element in iterable: ...
+for _, element in iterable: ...
+```
+
+`for [<VAR_NAME_IDX> | '_'], [<VAR_NAME_ELEM> | '_'] in [ITERABLE]: [BODY]` 
+
+The `_` declares an _unused value_. Normally, with the enhanced for loop, bot the index and the iterated element are accessible within the for loops body. When writing a underscore one or both elements can be declared as unused.
+
+## Functions
+
+### Function Declaration
+
+`def [VISIBILITY] <NAME>([INPUT VARIABLES]*) -> [(]?[OUTPUT VARIABLES]*[)]? : [BODY]`
+
+Every function takes 0-n input variables and returns 0-m output variables. There can be
+thrown errors like one would expect but when the error gets catched with the `catch`
+keyword the error gets saved into a variable.
+
+The input parameters are set immutable by default, so you can't override, change or
+reassign these variables. 
+
+### Function Calls
+
+```rs
+def add(int x, y) -> int:
+    return x + y;
+
+result := add(1, 2);
+
+print(result) // This will print '3'
+```
+
+#### Function without return values
+
+```rs
+def printAll(str[] inputs):
+    for _, input in inputs:
+        print(input);
+
+str[] inputs = { "Hello, ", "World", "!" };
+printAll(inputs);
+// Outputs 'Hello, World!'
+```
+
+#### Function without input parameters
+
+```rs
+def getEverything() -> (int, str, flint):
+    return 3, "super", 4.12;
+
+(x, y, z) := getEverything();
+printAll(x, y, z);
+// Outputs '3super4.12'
+```
+
+#### Returning multiple variables
+
+```rs
+def extractVectorData(Vector3 vector) -> (flint, flint, flint, flint):
+    eulerX := sin(vector.z / sqrt(pow(vector.y, 2) + pow(vector.z, 2)));
+    eulerY := sin(vector.z / sqrt(pow(vector.x, 2) + pow(vector.z, 2)));
+    eulerZ := sin(vector.x / sqrt(pow(vector.y, 2) + pow(vector.z, 2)));
+    magnitude := sqrt(pow(vector.x, 2) + pow(vector.y, 2) + pow(vector.z, 2));
+    return (eulerX, eulerY, eulerZ, magnitude);
+
+Vector3 vector = Vector3(1, 2, 3);
+(eX, eY, eZ, magnitude) := extractVectorData(vector);
+print(vector);
+print(eX);
+print(eY);
+print(eZ);
+print(magnitude);
+
+// The result of a function can be ignored, too
+(_, _, _, mag) := extractedVectorData(vector);
+print(mag);
+```
+
+In this case this ignoring of return types is not very useful, but when using
+a for loop, the iterator returns the `element` as well as the `index`, which
+are the both return types of the "iterator-function", and they can be ignored
+too. 
+
+## Errors
+
+### Unhandled exceptions
+
+```rs
+def divide(flint f1, f2) -> flint:
+    return f1 / f2;
+
+flint result = divide(2, 0);
+print(result);
+// will throw an error 'Division through 0 not allowed'
+```
+
+### Handled exceptions
+
+```rs
+def divide(flint f1, f2) -> flint:
+    return f1 / f2;
+
+flint result = divide(2, 0) catch err;
+if err:
+    printWarning("Tried to divide through 0, this is generally a bad idea...");
+print(result);
+// This will print 'Tried to divide through 0, this is generally a bad idea...' and 'null' without an error being thrown
+```
+
+### Handled Exceptions without boilerplate if statement
+
+```rs
+def divide(flint f1, f2) -> flint:
+    return f1 / f2;
+
+flint result = divide(2, 0) catch err:
+    printWarning("Tried to divide by 0, this is not allowed!");
+print(result);
+// This will print the error message and 'null' without an error being thrown
+```
+
+### Custom handled exceptions
+
+```rs
+def divide(flint f1, f2) -> flint:
+    if f2 == 0:
+        throw(ZERO_DIVISION, "You shall not divide by zero");
+    return f1 / f2;
+
+flint result = divide(2, 0) catch err;
+if err:
+    print(err.message);
+print(result);
+// This will print 'You shall not divide by zero' and 'null' directly after it
+```
+
+### Avoided exceptions (early return)
+
+```rs
+def divide(flint f1, f2) -> flint:
+    if f2 == 0:
+        print("Dividing by 0 is generally a bad idea. Please don't.");
+        return 0; //This will abort the function, but not return any error
+    return f1 / f2;
+
+flint result = divide(2, 0);
+print(result);
+// This will print 'Dividing by 0 is generally a bad idea. Please don't.' and 'null' without an error being thrown
+```
+
+## Type casting
+
+Type casting is easily handled via the builtin cast-functions.
+
+```cpp
+double number = double("1.9");
+double intNumber = int(number);
+str string = str(intNumber);
+bool boolean = bool(str);
+
+print(number);      // Prints '1.9'
+print(intNumber);   // Prints '1'
+print(string);      // Prints '1'
+print(boolean);     // Prints 'true'
+```
+
+# Advanced Language Constructs
+
+We want to create a Object-oriented programming language, which is especially easy to use.
+We have to think clearly about what will set us apart from the rest. Because we want to
+make a "true" OOP Language, classes will most proably be needed. But, first try to reach a
+complete OOP Style only with the most easy constructs, like structs. And i have another
+idea which i want to explore here...
+
+## OOP + DOP = DCP
+
+### Introduction
+
+First things first. OOP is Object Oriented Programming, where the main focus lies on often
+big classes which work together as "real" world objects do. DOP is "Data Oriented
+Programming" and relies on small data components and small functional components acting
+like modules, where your typical "class" is nothing more than a collection of modules. DOP
+makes the use of multithreading much easier and is way more performant than OOP in
+data-heavy tasks because the data is not spread around in memory but rather in "data
+clusters" inside the memory. 
+
+Because DOP in general is a quite hard topic to grasp and OOP is rather simple to
+understand, it is tried to find a middle ground solution which is both easy enough for
+newcomers to use like OOP but still teaches the basics of DOP with its benefits. It does
+not need to be a "complete" DOP slution, but something in the same direction.
+
+If you combine Object Oriented Programming and Data Oriented Programming and form a hybrid,
+you get `DCP`, `Data Centric Programming`.
+
+### Example
+
+#### data classes
+
+```rs
+/**
+Data classes. Data classes have to be instantiated and they have to be
+filled with data when doing so. The Constructor has no body, but the name of
+the variables is given to define the argument sequence. The given argument
+is saved to the field with the same name.
+*/
+data Vocal:
+    str sound;
+    Vocal(sound);
+
+data Fur:
+    flint fluffyness;
+    bool waterRepellent;
+    Fur(fluffyness, waterRepellent);
+
+data Claw:
+    int clawCount;
+    int damage;
+    int speed;
+    Claw(clawCount, daamage, speed);
+
+data Wing:
+    bool hasFeathers;
+    Wing(hasFeathers);
+```
+
+#### func classes
+
+```rs
+/**
+Functional classes which work with and only with the declared data class.
+These classes "do" something with the data.
+QUESTION: Can / Should there be func classes which doo not rely on data? I believe so, this
+could be math classes for exaple. But when they do not rely on data they are independant
+from anything except their arguments... does this mean these func classes automatically
+become utility classes (e.g. final classes)? Huh, this can be nice...
+*/
+func Grate requires(Claw claw):
+    def grate():
+        print($"Makes {claw.damage} damage");
+
+func Roar requires(Vocal vocal):
+    def quietRoar():
+        print(vocal.sound);
+
+func Fly requires(Wing wing):
+    def makeABarrelRoll():
+        print("Barrel roll whee");
+    def hasFeathers() -> bool:
+        return wing.hasFeathers;
+
+func Stink requires(Fur fur):
+    def setFluffyness(flint flufflyness):
+        fur.fluffyness = fluffyness;
+```
+
+#### entity classes
+
+```rs
+/**
+The entity class declares which components it consists of, it is a collection of functionality.
+With the functionality comes the data. If you want to be able to Grate,
+for example you have to include Claw as a data object too.
+*/
+entity Cat:
+    data:
+        /* You can use data without using the associated functionality
+           but why would you do that...is there a way this can be made useful? TODO*/
+        Claw, Fur, Vocal;
+    func:
+        Grate, Roar;
+    Cat(Claw, Fur, Vocal);
+
+entity Dog:
+    data:
+        Fur, Vocal;
+    func:
+        Stink, Roar;
+    Dog(Fur, Vocal);
+
+entity Eagle:
+    data
+        Wing, Claw, Vocal;
+    func:
+        Fly, Grate, Roar;
+    Eagle(Wing, Claw, Vocal);
+```
+
+#### main method
+
+```rs
+/**
+MAIN METHOD 
+*/ 
+def main():
+    // To create an entity class object, its data has to be created beforehand before passing it in.
+    cat := Cat(Claw(10, 4, 8), Fur(6.9, false), Vocal("meow"));
+    dog := Dog(Fur(0.3, true), Vocal("wuff"));
+    eagle := Eagle(Wing(true), Claw(8, 16, 10), Vocal("rääääh"));
+
+    // The idea from point 6. A func could be used as an Interface, enabling many items to
+    // be saved at a single variable type
+    Roar roar = cat;
+    roar.quietRoar(); // prints "meow"
+    roar = dog;
+    roar.quietRoar(); // prints "wuff"
+    roar = eagle;
+    roar.quietRoar(); // prints "rääääh"
+
+    // Both Cats and Eagles have Claws, which means they can be stored in the same variable too
+    Grate grate = cat;
+    grate.grate(); // prints "Makes 4 damage"
+    grate = eagle;
+    grate.grate(); // prints "Makes 16 damage"
+
+    // The "normal" function calls work too, as expected
+    cat.grate();
+    eagle.makeABarrelRoll();
+    print(eagle.hasFeathers()); // prints 'true'
+    dog.setFluffylness(9000);
+
+    /**
+    data can be used without an entity. This removes every possible functionality from the
+    data, making it effectively to something like a struct. When using it this way all
+    fields should be visible from it 'data' classes shoult be easily distiguishable because
+    you simply cannot access the data of an entity directly. The data is only stored in the
+    data classes of the entity, making it only accessible by its functions. When using the
+    data directly there is no functionality so you can use it directly. This is a gread
+    differential factor...
+    */
+    Fur fur = Fur(0.5, false);
+    fur.fluffyness = 3;
+    fur.waterRepellent = true;
+    print(fur.fluffyness); // prints '3'
+```
+
+### Conclusion
+
+Alltough this approach seems very messy at first glance it could provide many of the DOP
+benefits while still working a lot like OOP. For example, the "Cat" entity is what in OOP
+would be a "class". The data classes are the "class members". If you use data Wing, Claw
+and Vocal it could be seen as if you would use an Object of that type, being Wing, Claw or
+Vocal. The functionalty declared with the func classes would be part of the spreaded
+objects, fly would be part of the Wing class, Grate part of the Claw class and so on. 
+
+BUT. What this approach brings to the table is very interesting.
+
+1. There is no data saved inside an entity. It is only a collection of pointers, pointing to the data and func "classes"
+2. Because the func classes are shared, they do not have to be part of every entity. A func "class" can be stored at one fixed spot in the Memory, with no need to save it in any instantiated object. Also, because it stays in the same place, this could be beneficial for CPU caches, because the same adresses would be called frequently.
+3. The func acts on a given data (Should only one func be able to change a data? This would need to be discussed further). This means that a given "type" of data, lets say every Claw Data, could be saved in memory in batches, where one "object" is saved after another. The idea: The "begin" of the Data batch could be the spot where the func is saved. Then every operation from the fixed spot from func could be operated with only a address offset. This can be really beneficial for optimization purposes
+4. Flexibility. You do not have to make big monolithic classes any more, you build the classes up from data and function modules.
+5. I could imagine a func class could be used as some kind of interface, where every entity which has this func could be saved on an "object" of that type. Because when the entity uses a given func it is guaranteed that it has the given set of functions, like with an interface.
+6. This means no inheritance is needed. In OOP, when one object inherits from another object they are very similar to one another. In our approach, this would simply mean they have more funcs in common.
+7. Question: Is it useful to have an entity as a field inside the data or would that be kinda against the mentality of the DOP / OOP Hybrid?
+8. Problem: How do we make the whole @Override stuff work from OOP inheritance? Can it even work and should we even implement it or stick with the module-approach? (If it is choosen).
+
+A detailed comparison of the DCP approach of flint and the OOP approaches in Java can be found in [[OOP vs DCP|OOP vs DCP]].
+
+All "classes" from the example above are small enough and easy enough to use that they
+could all be located in a single file, lets call it `Animals.ft`. Inside this file the
+namespace should be set accordingly:
+
+```rs
+namespace Animals:
+
+// The data classes
+
+// The func classes
+
+// The entity classes
+```
+
+And in the main file, lets call it `Main.ft`, we could write:
+
+```rs
+use Animals;
+
+def main():
+    // THE METHOD BODY
+```
+
+This way multiple classes and functionalities can easily be "packaged" into one file,
+forming a complete package. 
+
+In the main function (for me) it looks a lot like "normal" OOP, but in the background a
+much much nicer separation of data and functionality takes place. Lets compare the
+"program" above to a OOP approach (java) Using only classes (1) and then with interfaces (2).
+
+
+
+### Additional functionality in DOP
+
+#### data
+
+In the data construct, the arguments for the constructor can be asserted with the `assertArgument` method. It is very easy to add to an existing data constructor.
+
+```rs
+// The default constructor without asserts
+data Distance:
+    int length;
+    flint increment;
+    Distance(length, increment);
+
+// The constructor with assertions about the given arguments
+data Distance:
+    int length;
+    flint increment;
+    Distance(length, increment):
+        assertArgument(length, length > 0, "The length must be greater than zero!");
+        assertArgument(increment, increment < length, "The increment must be smaller than the total distance!");
+        assertArgument(increment, increment > 0, "The increment must be greater than zero!");
+```
+
+This ensures that any given data can only be instantiated with the correct data passed
+to it, and is easy to read too. The syntax for the assertion is
+`assertArgument(_argument_, _condition_, _messageIfConditionFails_)`.
+
+Giving the argument to the method is mandatory, it wouldn't have any difference from
+`assertTrue` if it would not act upon an argument. Giving the argument also enables
+the compiler to give a warning when the argument is not used inside the condition.
+Also, only enabling the `asseerArgument` method here simplyfies the parsing step,
+otherwise all assertXYZ methode would be valid and that is more complicated to
+integrate into the initialisation step.
+
+BUT this does not (yet) fix an emerging issue: what if the data's integrity should not
+only be ensured when initializing the data, but everytime it gets changed? This can
+easily be achieved (even alongside the existing `assertArgument` method), but i think
+it is best if this gets replaced by the new system.
+
+There are two (and a half) possibilities how to implement this. The first possibility
+is, to declare all asserts directly when declaring the variables.
+
+```rs
+// Directly at the data declaration, making it somewhat confusing if the data class gets bigger
+data Distance:
+    int length:
+        assert(length > 0, "The length must be greater than zero!");
+    flint increment:
+        assert(increment < length, "The increment must be smaller than the total distance!");
+        assert(increment > 0, "The increment must be greater than zero!");
+    Distance(length, incrememt);
+```
+
+This brings the mayor advantage of simplicity. The assert can be written directly under the
+variable, without a need to reference the variable or with a complicated method name. 
+A simple `assert(...)` is enough.
+
+The socond possibility is, to declare all asserts stacked below the constructor.
+
+```rs
+// All asserts stacked beneath the constructor
+data Distance:
+    int length;
+    flint increment;
+    Distance(length, increment);
+    assert(length, length > 0, "Length must...");
+```
+
+I do *not* like this approach whatsoever. Its not easy to read and long to write. The third option
+is way better and on par with the first one: to use two different methods in the constructor, where 
+`assertArgument` will be called when constructing the data and `assertVar` will be called whenever 
+the variable changes. 
+
+```rs
+// All in the constructor
+data Distance:
+    int length;
+    flint increment;
+    Distance(length, increment):
+        assertVar(length, length > 0, "");
+        assertArgument(length, length > 0, "");
+        ...
+```
+
+There can also be used a middleground option, where variable specific asserts are written at the
+variables with a simple `assert` and constructor specific asserts are written with `assertArgument`.
+This needs to be discussed furrher. My favourite is the simple assert + constructor asserts.
+
+```rs
+// The middle ground
+data Distance:
+    int length:
+        assert(length > 0, "The length must be greater than zero!");
+    flint increment:
+        assert(increment < length, "The increment must be smaller than the length!");
+        assert(increment > 0, "The increment must be greater than zero!");
+    Distance(length, increment):
+        /** 
+        The other asserts will still be checked, but because the condition of the assertion relies
+        on the information of both 'increment' and 'length', the order of execution can
+        not be ensured, leading to different results depending on which of the arguments
+        gets checked first. Also declaring the assertion in the constructor
+        ensures that the values of the constructors arguments will be used in the condition.
+        */
+        assertArgument(increment, increment < length, "The increment must be smaller than the length!");
+```
+
+#### func
+
+By default, every method declare in a func is declared as `public`, so it is visible from everywhere
+outside that func construct. Because a func construct acts upon data, these methods are only 
+accessible from inside ab entity utilizing the func construct. 
+
+```rs
+data SomeData:
+    int someInt;
+    flint someFlint;
+    SomeData(someInt, someFlint);
+
+func SomeFunc requires(SomeData sd):
+    def increaseSomeInt(int amount):
+        sd.someInt += amount;
+    
+    def getInt() -> int:
+        return sd.someInt;
+
+entity SomeEntity:
+    data: SomeData;
+    func: SomeFunc;
+    SomeEntity(SomeData);
+```
+
+If a method has to be visible everywhere, it has to be declared as `const`, making it a true 
+black-box. If a func construct does not act upon any data, it can be declared as `const` directly. 
+
+```rs
+func SomeFunc requires(SomeData sd):
+    // Will yield a syntax error, because the data is not allowed to be accessed inside a const method
+    def const useSomeFlint() -> flint:
+        return sd.someFlint;
+    
+    // Will work just fine, because the data is never accessed inside the const method
+    def const calcSomething() -> flint:
+        return 3 / 2;
+
+// Will yield a syntax error, because a strictly const func is not allowed to act upon any data
+const func SomeFunc requires(SomeData sd):
+    ...
+
+/**
+Because the func construct is declared const, no data is allowed to be referenced by it and
+the _const_ keyword for the methods does not need to be written, because every method isnide
+this construct is const by default, even if they are private.
+*/
+const func SomeFunc:
+    def calcMatrixSum(flint[,] values) -> flint:
+        flint sum = 0;
+        for i := 0; i < values.length; i++:
+            // Extracts the values row by row. Because matrices will be saved in row-major format.
+            // This will be as memory efficient as possible.
+            sum += calcVecSum(values[*, i]); 
+        return sum;
+
+    def calcVecSum(flint[] vec) -> flint:
+        flint sum = 0;
+        for _, value in vec:
+            sum += value;
+        return sum;
+```
+
+If any method inside a func construct is wanted to be declared private, the method name has to
+start with an underscore (`_`).
+
+```rs
+func SomeFunc requires(SomeData sd):
+    def getMean() -> flint:
+        return _calcMean();
+    
+    def _calcSum() -> flint:
+        return sd.someFlint + sd.someInt;
+
+    def _calcMean() -> flint:
+        return _calcSum() / 2;
+```
+
+#### entity
+
+## Links
+
+It is not possible to get direct inheritance of objects in flint. However, it is possible
+to `link` methods to one another. In the following it is explained how it works and when
+and how it can and should be used. In its base form, a `link` is nothing more than
+rerouting method calls. It has a few trick up its sleeve, which can be very powerful, if
+used correctly.
+
+### Inheritance in Java
+
+In Java, for example, inheritance is made directly, like in most OOP languages. Here is an
+example with two classes.
+
+```java
+class Machine {
+    String sound = "Machine go brr";
+
+    void makeSound() {
+        System.out.println(sound);
+    }
+}
+
+class CNC extends Machine {
+    String chadSound = "CNC for the win boys!";
+
+    @Override
+    void makeSound() {
+        super.makeSound();
+        System.out.println(sound);
+        System.out.println(chadSound);
+    }
+}
+```
+
+This is a very easy and not very useful example. But it gets the point across. A method can
+be overwritten in child classes extending from this class. All the variables of the parent
+class (if not declared `private`) can be accessed in the child class and the overwritten
+method can also be accessed. The class `CNC` is tied closely to its parent `Machine`. If,
+for example, the parent of the `CNC` Machine wants to be changed, a big rewrite will be
+needed when the machine grows.
+
+### "Inheritance" in Flint
+
+Now lets look at how "Inheritance" is handled in flint:
+
+```rs
+// The Data constructs
+data MachineData:
+    str sound;
+    MachineData(sound);
+
+data CNCData:
+    str chadSound;
+    CNCData(chadSound);
+
+// The func constructs
+func MachineUtils requires(MachineData machineData):
+    def makeSound():
+        print(machineData.sound);
+
+func CNCUtils requires(CNCData cncData):
+    def makeSound():
+        print(cncData.chadSound);
+
+// The entity constructs
+entity Machine:
+    data:
+        MachineData;
+    func:
+        MachineUtils;
+    Machine(MachineData);
+
+entity CNC:
+    data:
+        CNCData;
+    func:
+        CNCUtils;
+    CNC(CNCData);
+```
+
+As seen, the classes Machine and CNC are completely decoupled from one another (for now).
+There are several approaches how the two classes can be interweaved to another.
+
+#### Expanding the 'func' construct
+
+One example of how the data from the other class could be accessed is with adding the data
+description to the entity and the func constructs (Every construct that has not changed is
+not noted here, but above):
+
+```rs
+func CNCUtils requires(CNCData cncData, MachineData machineData):
+    def makeSound():
+        print(machineData.sound);
+        print(cncData.chadSound);
+
+entity CNC:
+    data:
+        MachineData, CNCData;
+    func:
+        CNCUtils;
+    CNC(MachineData, CNCData);
+```
+
+The problems seemed solved, yay, but there is a ***big*** problem. There is no way to
+access the MachineUtils methods from within the CNC class because in the CNC entity the
+MachineUtils are not added as a func dependency yet. 
+
+#### Expanding the 'entity' construct
+
+Lets try adding the MachineUtils func to the CNC entity next:
+
+```rs
+entity CNC:
+    data:
+        MachineData, CNCData;
+    func:
+        MachineUtils, CNCUtils;
+    CNC(MachineData, CNCData);
+```
+
+Ok, now for a CNC entity both the `CNCUtils` and the `MachineUtils` methods can be accessed
+from outside. But the `MachineUtils` methods cannot be accessed from within the
+`CNCUtils`class and they also cannot be overwritten. This means, that a method with the
+same signature can not coexist within the MachineUtils and CNCUtils classes, because there
+would be a conflict when trying to call one of the methods: which method should be called?
+In flint, there is no definite order of inheritance, thus a different solution has to be found.
+
+#### Introducing Links
+
+The solution to the problem of `indefintite inheritance order` can be solved with the use
+of `links`. A `Link` is a descriptive way of describing a call-connection between methods,
+similar to the concept of `dynamic binding` in java.
+`Links` can be used to specify a order of operation. Here is an example of using `link`:
+
+```rs
+func MachineUtils requires(MachineData machineData):
+    #linked
+    def makeSound():
+        print(machineData.sound);
+
+func CNCUtils requires(CNCData cncData):
+    #linked
+    def makeSound():
+        print(cncData.chadSound);
+
+entity Machine:
+    data:
+        MachineData;
+    func:
+        MachineUtils;
+    Machine(MachineData);
+
+entity CNC:
+    data:
+        MachineData, CNCData;
+    func:
+        MachineUtils, CNCUtils;
+    link:
+        MachineUtils::makeSound to CNCUtils::makeSound;
+    CNC(MachineData, CNCData);
+```
+
+Through this added line, the compiler now is informed that, whenever the method `makeSound`
+is called on an CNC entity instance, not the method from the func MachineUtils but the method
+from CNCUtils must be called. Here is the example of the object used in a main method:
+
+```rs
+def main():
+    // Create the CNC entity
+    CNC cnc = CNC(MachineData("machine sound"), CNCData("cnc sound"));
+    // now, when calling cnc.makeSound(), the method from CNCUtils will be executed
+    cnc.makeSound(); // prints 'cnc sound'
+    // The object cnc can be saved to functional references of both its func constructs
+    CNCUtils cncUtils = cnc;
+    MachineUtils machineUtils = cnc;
+    // Now, when calling the .makeSound method on both of this instances, they will both print the same
+    cncUtils.makeSound(); // prints 'cnc sound'
+    machineUtils.makeSound(); // prints 'cnc sound'
+
+    Machine machine = Machine(MachineData("machine sound"));
+    machine.makeSound(); // prints 'machine sound'
+    machineUtils = machine;
+    machineUtils.makeSound(); // prints 'machine sound'
+    cncUtils = machine; // will get an syntax error because no func of type CNCUtils was declared in the Machine entity
+```
+
+As seen clearly, flint does not support inheritance like most other OOP programming
+languages. The only way of connecting different objects with a common denominator is
+through the use of func constructs. They can be seen as Interfaces. They act upon data
+but can not be initialized. They can, however, be used to make objects quasi-compatible.
+
+#### calling "super" methods
+
+The single thing that can not be achieved by now is the ability to call `super.doStuff`
+inside an "overwritten" method. We will _not_ implement this functionality directly,
+because this functionality arises directly from the very nature of OOP. This functionality
+can be achieved indirectly by creating a `pub` method which does not rely on any outside
+data but only on its given arguments for computation. The example below shows this in action:
+
+```rs
+func MachineUtils requires(MachineData machineData):
+    #linked
+    def makeSound():
+        makeSound(machineData.sound);
+
+    def const makeSound(str sound):
+        print(sound);
+
+func CNCUtils requires(MachineData machineData, CNCData cncData):
+    #linked
+    def makeSound():
+        MachineUtils::makeSound(machineData.sound); // This is the same as calling super.makeSound()
+        print(cncData.chadSound);
+```
+
+The entity remains the same, because nothing inside it has changed from before. And just like
+that, OOP conventions work without actually using OOP conventions. Through separating
+functionality from data and creating many smaller "modules" instead of few monolithic
+classes has many advantages.
+
+## OOP Rules
+
+### (Un)ignored return values
+
+When a method has a return value which is not needed, for example for method
+stacking:
+
+```rs
+data ElementD:
+    int value;
+    ElementD(value);
+
+func ElementF requires(ElementD e):
+    def incrementValue(int value) -> int:
+        e.value += value;
+        e.value;
+
+entity Element:
+    data: ElementD;
+    func: ElementF;
+    Element(ElementD);
+
+Element elementa = Element(10);
+// Leads to an compile error because the return value is not used
+elementa.incrementValue(5);
+// To specify unused return values, use the underscore
+// This singifys unused return values, thus no return values can be "forgotten"
+// (This is most useful when returning multiple variables from a function)
+_ = elementa.incrementValue(5);
+```
+
+## Arrays
+
+### Rectangle Arrays
+
+Flint does support Rectangle Arrays for all data types. A rectangle array does have a
+fixed size along all array dimensions, where the dimension size can defer between
+dimensions but not within one dimension.
+
+A 2D-Array, for example, has a predefined with and height, both of which are not
+changable until a new array is created. 
+
+```rs
+// The creation of a 1D int array of size 10
+array1D := int[10];
+// The creation of a 2D int array with width 10 and height 15
+array2D := int[10, 15];
+// The creation of a 3D int array with width 10, height 15 and depth 5
+array3D := int[10, 15, 5];
+```
+
+After creating the arrays, they are filled with empty primitives but they are not
+initialized with any specific value. This is considered unsafe and they should be
+initialized with a specified value. To do so, the special constructor for arrays can be used:
+
+```rs
+array1D := int[10](0);
+array2D := int[10, 15](0);
+array3D := int[10, 15, 5](0);
+```
+
+The round brackets declare that this value is used to initialize _every_ element in the
+array with this value. When curly brackets are used instead, only the specified elements get filled:
+
+```rs
+array1D := int[10]{0, 0};
+array2D := int[10, 15]{0, 0};
+array3D := int[10, 15, 5]{0, 0};
+```
+
+Here, not the whole array gets filled with zeroes but only the first two elements. As
+long as there are less values inside the curly brackets than the specific dimension is
+long, everything is fine. When there are more values than the dimensions size, a syntax
+error or compile error will be thrown.
+
+But the array can be initialized with an undefined size too. This works like the following:
+
+```rs
+array1D := int[]{2, 3, 5, 7, 11, 13};
+array2D := int[,]{{1, 2, 3}, {0, 4}, {1}};
+array3D := int[,,]{{{1, 2}, {3, 4}}, {{5. 6}, {7, 8}}};
+```
+
+Here, the length of the arrays dimensions is set at each dimension through the amount
+of values inside the array constructor. Through the  
+
+### Jagged Arrays
+
+There is no support for jagged arrays like they can be found in java, for example.
+Instead, a list-like construct has to be implemented. For this, the type `vec` can be
+used. To declare a vec, just type:
+
+```rs
+// Initializes an empty 1D vec array list
+arrayList1D := vec<int>(); 
+// Initializes an 1D vec array list with a given 1D array
+arrayList1D = vec<int>(int[]{2, 3, 5, 7});
+// Initializes an empty 2D vec array list
+arrayList2D := vec<vec<int>>();
+/**
+This does not work, because the outer vec expects either a vec<int>[] for its constructor. 
+Only arrays of the data type within the vec are valid data types to create a vec array
+*/
+arrayList2D = vec<vec<int>>(int[,]{{1, 2}, {3, 4}});
+// Alternatively, this can be done to achieve exactly that
+arrayList2D = vec<vec<int>>(vec<int>[]{vec<int>(int[]{1, 2}), vec<int>(int[]{3, 4})});
+/**
+This is _very_ complex, just imagine the constructor for a 3D array!
+Alternatively, it is recommended to either create the sub-arrays of a higher-dimensional
+array beforehand, or to just add the items with the given methods (the first approach is quicker).
+*/
+subArray1D1 := vec<int>(int[]{1, 2});
+subArray1D2 := vec<int>(int[]{3, 4});
+arrayOf1DLists := vec<int>[]{subArray1D1, subArray1D2};
+arrayList2D = vec<vec<int>>(arrayOf1DLists);
+/**
+This seems more complex at first glance, because there are more lines of code, but it
+is much simpler than the above method.
+*/
+```
+
+### 'for all' operator
+
+Flint focuses primarily on rectangle arrays. To make life easier with rectangle arrays,
+the `for all` operator, `*` is introduced. This operator can be used when accessing
+dimensions of arrays. Instead of the index, this operator will be used and instead of a
+single cell, "all" cells of that dimension are accessed.
+
+Below is an example with a 1D array, this example does not make much sense on the first
+glance, but then you may realize that it is a deep copy which gets created here:
+
+```rs
+// Create a 1D array with the values from 1 to 5
+array1D := int[5]{1, 2, 3, 4, 5};
+// Extracts all values of the array, essentially making a deep copy
+arrayCopy := array1D[*];
+// prints '{1, 2, 3, 4, 5}'
+print(arrayCopy); 
+```
+
+Jumping up the dimension to a 2D array, now a single row or column can be extracted from
+the 2D array with ease:
+
+```rs
+// Creates a new 2D array with width 3 and height 2
+array2D := int[3, 2]{{1, 2, 3}, {4, 5, 6}};
+// Extracts the first row of the array
+rowCopy := array2D[*, 0];
+// Extracts the first column of the array
+columnCopy := array2D[0, *];
+// Extracts the complete 2D array, making a deep copy of it
+deepCopy := array2D[*, *];
+// prints '{1, 2, 3}'
+print(rowCopy);
+// prints '{1, 4}'
+print(columnCopy);
+// prints '{{1, 2, 3}, {4, 5, 6}}'
+print(deepCopy);
+```
+
+The `for all` operator can, however, not only be used to extract data from an array, but
+also to write data into an array. In the following example the first row and first
+column of a 2D array will be set to 0 using an 0-filled array while leaving the rest of
+the values as is:
+
+```rs
+// Create an empty array of sze 3×3
+zero2Darray := int[3, 3](0);
+// Create an array of size 3×3 with the values from 1 to 9
+array2Dvalues := int[3, 3]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+// Overwrite the first row of the values array with the values of the zero array
+array2Dvalues[*, 0] = zero2Darray[*, 0];
+// prints '{{0, 0, 0}, {4, 5, 6}, {7, 8, 9}}'
+print(array2Dvalues);
+// Overwrites the first column of the values array with the values of the zero array
+array2Dvalues[0, *] = zero2Darray[0, *];
+// prints '{{0, 0, 0}, {0, 5, 6}, {0, 8, 9}}'
+print(array2Dvalues);
+```
+
+As can be seen easily, with this operator, many otherwise compley operations for
+rectangle arrays become very easy. Because the size of the array is fixed too, the read
+and write operations are very fast on memory, becase the pointer _always_ jumps for a
+fixed amount of addresses while reading / writing.
+An example for now very easy operations is the transposing of matrices. Below are two
+approaches, one uses the `for all` operator, the other one copies the values manually.
+
+```rs
+// Transposing using the for all operator
+def transpose(int[,] matrix) -> int[,]:
+    newMatrix := int[matrix.length, matrix[0, *].length];
+    for y := 0; y < matrix[0, *].length; y++:
+        newMatrix[*, y] = matrix[y, *];
+    return newMatrix;
+
+// Transposing manually
+def transpose(int[,] matrix) -> int[,]:
+    /**
+    The for all operator has to be used here because there actually is no other way to
+    find the length of the second dimension
+    */
+    newMatrix := int[matrix.length, matrix[0, *].length];
+    for x := 0; x < matrix.length; x++:
+        for y := 0; y < matrix[0, *].length; y++:
+            newMatrix[y, x] = matrix[x, y];
+    return newMatrix;
+```
+
+In this example, the difference is not as drastic as it could be. But, for example,
+imagine the case with matrix multiplication or any case where one row or column of the
+matrix can be extracted and used in an method to calculate the new row / column, and the
+result can be set directly. This can be a very powerful operator for array operations.
+
+### Using the swap operator efficiently
+
+The swap operator `<->` can be used very efficiently and effectively in combination with arrays. Lets say, the content of an array wants to be 1. flipped in order or 2. sorted. Most of the times, either a secondary array has to be created where the values get copied into, or a temporal cache variable has to be initialized with a copy of the data to move. With the swap-operator both these cases can be simplified and no additional variable has to be declared. 
+
+```rs
+/**
+* Makes a whole new array instance and manually copies the values one by one into it
+* This is very slow. One unnecessary memory allocation is made, and the copies are
+* slow because the arrays are not localized (source and target can be very far apart
+* in memory).
+*/
+def swapArrOrderCopy(int[] arr) -> int[]:
+    int biggestIdx = arr.size() - 1;
+    int[] newArr = int[](arr.size());
+    for int i = 0; i < arr.size() / 2; i++:
+        newArr[i] = arr[biggestIdx - i];
+    return newArr;
+
+```
+
+```rs
+/**
+* Does not make a complete new unnecessary memory allocation, but it doubles the 
+* amout of copies in comparison with the first solution. The value inside the array
+* is copied from the array in memory to some other place in memory. Because double 
+* the total copies have to be made, this solution is still very slow compared to the
+* swap operator.
+*/
+def swarpArrOrderCache(int[] arr) -> int[]:
+    int biggestIdx = arr.size() - 1;
+    int copy;
+    for int i = 0; i < arr.size() / 2; i++:
+        copy = arr[i];
+        arr[i] = arr[biggestIdx - i];
+        arr[biggestIdx - 1] = copy;
+    return arr;
+```
+
+```rs
+/**
+* The fastest and easiest solution of them all. It has the best performance and the
+* least amount of written code. Swaps are pretty common. Instead of copying the value
+* of the array to a variable somewhere in memory, it can simply be stored in the cpu's
+* cache, then the value from the other index is copied and finally the value from the
+* cache is written. Because there is only a single copy, which is a very localized one
+* and the other copy is only to the cpu's cache, this is the fastest solution.
+*/
+def swapArrayOrderSwap(int[] arr) -> int[]:
+    int biggestIdx = arr.size() - 1;
+    for int i = 0; i < arr.size() / 2; i++:
+        arr[i] <-> arr[biggestIdx - i]
+    return arr;
+```
