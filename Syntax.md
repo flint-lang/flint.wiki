@@ -742,7 +742,7 @@ data Distance:
 
 I do *not* like this approach whatsoever. Its not easy to read and long to write. Ultimately the `assert` statements below the constructor would be very clunky, which variables have which assertions will be unclear, where the constructor is written inside all of these asserts will be unclear, and so on. Overall, a _really_ bad approach.
 
-The third option is way better and on par with the first one: to use two different methods in the constructor, where `assertArgument` will be called when constructing the data and `assertVar` will be called whenever the variable changes, but is not called `assertVar` but just `assert`. 
+The third option is way better and on par with the first one: to use two different methods in the constructor, where `assertArg` will be called when constructing the data and `assertVar` will be called whenever the variable changes, but is not called `assertVar` but just `assert`. 
 
 ```rs
 // All in the constructor
@@ -751,11 +751,11 @@ data Distance:
     flint increment;
     Distance(length, increment):
         assertVar(length, length > 0, "");
-        assertArgument(length, length > 0, "");
+        assertArg(length, length > 0, "");
         ...
 ```
 
-There can also be used a middleground option, where variable specific asserts are written at the variables with a simple `assert` and constructor specific asserts are written with `assertArgument`. This needs to be discussed furrher. My favourite is the simple assert + constructor asserts.
+There can also be used a middleground option, where variable specific asserts are written at the variables with a simple `assert` and constructor specific asserts are written with `assertArg`. This needs to be discussed furrher. My favourite is the simple assert + constructor asserts.
 
 ```rs
 // The middle ground
@@ -782,8 +782,16 @@ data Distance:
         argument asserts are for construction. Maybe a value is not allowed to be 
         inserted as 'null' but it is allowed to be initialized as such, for example.
         */
-        assertArgument(increment, increment < length, "The increment must be smaller than the length!");
+        assertArg(increment, increment < length, "The increment must be smaller than the length!");
 ```
+
+In general, the syntax for assertions on variables would be
+    - `assert( COND , MSG_IF_COND_FAILS )` or
+    - `assert!( COND , MSG_IF_COND_HOLDS )`
+and on arguments would be
+    - `assertArg( ARGUMENT , COND , MSG_IF_COND_FAILS )` or
+    - `assertArg!( ARGUMENT , COND , MSG_IF_COND_HOLDS )`.
+but i think instead of making a separate function for negating the condition one can simply write it for himself by writing `assert( !COND , MSG_IF_COND_HOLDS )` instead of the `assert!(..)` function. I think this would be more beneficial and (for now) way easier.
 
 #### func
 
