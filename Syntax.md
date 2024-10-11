@@ -37,9 +37,6 @@
             - [entity classes](#entity-classes)
             - [main method](#main-method)
         - [Conclusion](#conclusion)
-        - [Comparison with OOP (Java)](#comparison-with-oop-java)
-            - [Using only classes](#using-only-classes)
-            - [Using interfaces too](#using-interfaces-too)
         - [Additional functionality in DOP](#additional-functionality-in-dop)
             - [Data](#data)
             - [Func](#func)
@@ -682,8 +679,7 @@ This way multiple classes and functionalities can easily be "packaged" into one 
 forming a complete package. 
 
 In the main function (for me) it looks a lot like "normal" OOP, but in the background a
-much much nicer separation of data and functionality takes place. Lets compare the
-"program" above to a OOP approach (java) Using only classes (1) and then with interfaces (2).
+much much nicer separation of data and functionality takes place.
 
 
 

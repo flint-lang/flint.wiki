@@ -1,5 +1,7 @@
 In this page, the Flint DCP approach gets compared with the Java OOP approach.
 
+Lets compare the Flint "program" ([Flint DCP](#flint-dcp)) to a OOP approach (java) Using only classes ([1](#java-oop-without-interfaces)) and then with interfaces ([2](#java-oop-with-interfaces)).
+
 # Java OOP without interfaces
 
 ```java
