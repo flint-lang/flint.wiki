@@ -767,20 +767,27 @@ data Distance:
         assert(increment > 0, "The increment must be greater than zero!");
     Distance(length, increment):
         /** 
-        In general, asserts get checked from left to right. In this case, all asserts for _length_ get checked before the asserts of _increment_. Because the increment depends on the length it is useful to put the increment to the right of the length inside the constructor. 
+        In general, asserts get checked from left to right. In this case, all asserts 
+        for _length_ get checked before the asserts of _increment_. Because the 
+        increment depends on the length it is useful to put the increment to the 
+        right of the length inside the constructor. 
 
-        If an assertArgument exists, it will be checked before the "normal" variable asserts (declared above). In this case, the assertArgument is redundand and this assertion _should_ lead to a warning from either the compiler or the lsp, because the condition is the same as above.
+        If an assertArgument exists, it will be checked before the "normal" variable 
+        asserts (declared above). In this case, the assertArgument is redundand and 
+        this assertion _should_ lead to a warning from either the compiler or the 
+        lsp, because the condition is the same as above.
 
-        There _should_ ultimately exist a way to override variable asserts with argument asserts, so that variable asserts are for "runtime changes" and argument asserts are for construction. Maybe a value is not allowed to be inserted as 'null' but it is allowed to be initialized as such, for example.
+        There _should_ ultimately exist a way to override variable asserts with 
+        argument asserts, so that variable asserts are for "runtime changes" and 
+        argument asserts are for construction. Maybe a value is not allowed to be 
+        inserted as 'null' but it is allowed to be initialized as such, for example.
         */
         assertArgument(increment, increment < length, "The increment must be smaller than the length!");
 ```
 
 #### func
 
-By default, every method declare in a func is declared as `public`, so it is visible from everywhere
-outside that func construct. Because a func construct acts upon data, these methods are only 
-accessible from inside ab entity utilizing the func construct. 
+By default, every method declare in a func is declared as `public`, so it is visible from everywhere outside that func construct. Because a func construct acts upon data, these methods are only accessible from inside ab entity utilizing the func construct. 
 
 ```rs
 data SomeData:
