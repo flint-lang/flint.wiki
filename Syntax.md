@@ -951,17 +951,17 @@ def main():
     trans := Translation(_, 10.0);
 ```
 
-Because the data links the first argument tight to its variable `x` it can be checked if it has an default value set or not. If it does, the `_` is allowed to be used to clarify that `x` should be initilized with it's default value.  
+Because the data links the first argument tight to its variable `x`, it can be checked if it has an default value set or not. If it does, the `_` is allowed to be used to clarify that `x` should be initilized with it's default value.  
 If all variables of a given data construct have default values assigned to them, the constructor can be simplified even more:
 
 ```rs
 def main():
     pos := Position(_);
-    // Leads to an lsp / compile error because acc has no default value assigned to it
+    // Leads to an lsp / compile error because 'acc' has no default value assigned to it
     trans := Translation(_); 
 ```
 
-With the underscore to sinify the use of the default values, the construction of entities can be simplified too:
+With the underscore to signify the use of the default values, the construction of entities can be simplified too:
 
 ```rs
 def main():
@@ -972,7 +972,15 @@ def main():
     Player player = Player(Position(2.0, 3.0, 4.0), Translation(-5.0, 12.1));
 ```
 
-Alternatively, instead of using an underscore when _all_ variables have to use their default values, the braces could be left empty too (`Player()` instead of `Player(_)`). I think this would be even nicer.  
+Alternatively, instead of using an underscore when _all_ variables have to use their default values, the braces could be left empty too (`Player()` instead of `Player(_)`) like so:
+
+```rs
+def main():
+    player := Player();
+```
+
+I think this would be even nicer.  
+
 _DISCUSSION_: What if one data has to be completely default and the other only a few varibles have to be? 
 
 ## Links
