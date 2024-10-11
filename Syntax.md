@@ -788,9 +788,11 @@ data Distance:
 In general, the syntax for assertions on variables would be  
     - `assert( COND , MSG_IF_COND_FAILS )` or  
     - `assert!( COND , MSG_IF_COND_HOLDS )`  
+
 and on arguments would be  
     - `assertArg( ARGUMENT , COND , MSG_IF_COND_FAILS )` or  
     - `assertArg!( ARGUMENT , COND , MSG_IF_COND_HOLDS )`.  
+
 but i think instead of making a separate function for negating the condition one can simply write it for himself by writing `assert( !COND , MSG_IF_COND_HOLDS )` instead of the `assert!(..)` function. I think this would be more beneficial and (for now) way easier.
 
 #### func
