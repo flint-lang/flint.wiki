@@ -500,7 +500,9 @@ result := divide(1, 0);
 ```
 
 This will not throw an NULL_DIVISION error because it never gets to the part where the line executes. Instead it throws an assertion error, which does not mean "something out of your control went wrong" but means "you fucked up because this function should not have been called with these parameter values in the first place!", which is very different.  
-In the end, i think we will have to implement both ways of doing it. But often times, like in this example, assertions are more beneficial than throwing errors.
+In the end, i think we will have to implement both ways of doing it. But often times, like in this example, assertions are more beneficial than throwing errors.  
+
+With assertions, a syntax error can be shown whenever the programmer tries to call a method with values which violate the assertions, making it "impossible" to call the function with wrong values. Of course, calling the function with variables as arguments could still violate the assertions.
 
 ## Type casting
 
@@ -850,7 +852,9 @@ and on arguments would be
     - `assertArg( ARGUMENT , COND , MSG_IF_COND_FAILS )` or  
     - `assertArg!( ARGUMENT , COND , MSG_IF_COND_HOLDS )`.  
 
-but i think instead of making a separate function for negating the condition one can simply write it for himself by writing `assert( !COND , MSG_IF_COND_HOLDS )` instead of the `assert!(..)` function. I think this would be more beneficial and (for now) way easier.
+but i think instead of making a separate function for negating the condition one can simply write it for himself by writing `assert( !COND , MSG_IF_COND_HOLDS )` instead of the `assert!(..)` function. I think this would be more beneficial and (for now) way easier.  
+
+Assertions in general enable a lot of development-time hints through the lsp/compiler. For example, whenever they are used the lsp/compiler can check the conditions for the assertions. The conditions are linked directly to a given variable, thus setting this variable will always result in the same conditions being checked. This means, with assertions a programmer can assure, that he will _never_ call the constructor, or set variables with values which would violate the assertions. A simple Hint or even syntax error could be shown.
 
 #### func
 
