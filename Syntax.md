@@ -509,8 +509,8 @@ With assertions, a syntax error can be shown whenever the programmer tries to ca
 Type casting is easily handled via the builtin cast-functions.
 
 ```cpp
-double number = double("1.9");
-double intNumber = int(number);
+flint number = flint("1.9");
+int intNumber = int(number);
 str string = str(intNumber);
 bool boolean = bool(str);
 
