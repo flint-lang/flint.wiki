@@ -514,19 +514,13 @@ It is also important to think about how error types fit in the whole DCP side of
 
 ```rs
 error BaseError:
-    OutOfMemory, 
-    PermissionDenied,
-    InvalidArgument;
+    OutOfMemory, PermissionDenied, InvalidArgument;
 
 error NetworkError(BaseError):
-    ConnectionTimeout,
-    HostUnreachable,
-    BadResponse;
+    ConnectionTimeout, HostUnreachable, BadResponse;
 
 error HttpError(NetworkError):
-    NotFound,
-    Unauthorized,
-    BadRequest;
+    NotFound, Unauthorized, BadRequest;
 ```
 
 As seen, a error consists of a given set of unique identifiers. Each error can "inherit" (= include) other errors. This means, that `HttpError` is an extension of the `NetworkError` set. The deeper the nesting of errors go, the "more" errors are available. A error can, however, include more than one error set. Because every new created error is a superset of the included errors, as many errors as wanted can be included.  
@@ -535,9 +529,7 @@ However, when specifying the possible errors a method can return, not every erro
 
 ```rs
 error AlgebraicError:
-    NullDivision,
-    NaN,
-    UndefinedReference;
+    NullDivision, NaN, UndefinedReference;
 
 #throws AlgebraicError // Can throw all possible Errors from Above
 def divide(flint f1, f2) -> flint:
