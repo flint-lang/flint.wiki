@@ -29,6 +29,7 @@
         - [Avoided Exceptions (early return)](#avoided-exceptions-early-return)
         - [Rust-like exceptions](#rust-like-exceptions)
         - [Assertions instead of errors](#assertions-instead-of-errors)
+        - [Flint exceptions](#flint-exceptions)
     - [Enums](#enums)
     - [Type casting](#type-casting)
 - [Advanced Language Constructs](#advanced-language-constructs)
@@ -504,6 +505,154 @@ This will not throw an NULL_DIVISION error because it never gets to the part whe
 In the end, i think we will have to implement both ways of doing it. But often times, like in this example, assertions are more beneficial than throwing errors.  
 
 With assertions, a syntax error can be shown whenever the programmer tries to call a method with values which violate the assertions, making it "impossible" to call the function with wrong values. Of course, calling the function with variables as arguments could still violate the assertions.
+
+### Flint exceptions
+
+The possibilities and ideas expored so far can be condensed into a unified system. First of all, a way has to be found where `custom errors` can be defined which can be used as possible return types of a function. It has been said, that a error is saved in an variable, thus an error is a type of return value (data) on itself.  
+The best approach to errors is to see them as enumerators, or unique identifiers. I do, however, like the approach that Zig is taking to errors. An error of its own is just a "primitive" data type, and custom errors can be a set of given errors.  
+It is also important to think about how error types fit in the whole DCP side of things and how they could benefit from or be a benefit to it. Similar to the keywords `data`, `func` and `entity`, a new keyword to declare an `error` could be made. 
+
+```rs
+error BaseError:
+    OutOfMemory, 
+    PermissionDenied,
+    InvalidArgument;
+
+error NetworkError(BaseError):
+    ConnectionTimeout,
+    HostUnreachable,
+    BadResponse;
+
+error HttpError(NetworkError):
+    NotFound,
+    Unauthorized,
+    BadRequest;
+```
+
+As seen, a error consists of a given set of unique identifiers. Each error can "inherit" (= include) other errors. This means, that `HttpError` is an extension of the `NetworkError` set. The deeper the nesting of errors go, the "more" errors are available. A error can, however, include more than one error set. Because every new created error is a superset of the included errors, as many errors as wanted can be included.  
+$$\text{BaseError}\subseteq\text{NetworkError}\subseteq\text{HttpError}$$
+However, when specifying the possible errors a method can return, not every error in a given set has to be specified:
+
+```rs
+error AlgebraicError:
+    NullDivision,
+    NaN,
+    UndefinedReference;
+
+#throws AlgebraicError // Can throw all possible Errors from Above
+def divide(flint f1, f2) -> flint:
+    if f2 == 0:
+        throw(AlgebraicError::NullDivision, "text");
+    if f1 == NaN or f2 == NaN:
+        throw(NaN, " text");
+    
+    return f1 / f2;
+```
+
+However, the syntax for actually "catching" the errors will have to be altered a bit. Instead of direclty _enforcing_ a switch statement after the catch statement like shown in the chapter [rust-like exceptions](#rust-like-exceptions), some changes have to be made.  
+First of all, it is now possible to check if a given error is part of a given subset of errors with the `is` keyword. Unlike with inheritance, which is not built into Flint, the `is` keyword is strictly used for errors and enums to check if a given error is inside the subset in the right hand side:  
+
+```
+( [ specific error | enum ] is [ error_set | enum_set ] ) -> bool
+```
+
+Because even a single error is a set, just only containing a single element, but still a set nonetherless, the `is` keyword can be used to check if a error is inside a given set of errors, or even if an error is a _specific_ error. A statement like `NullException is NaN` is syntactically correct, alltough always returning `false`. It is intended to be used with variables, for example
+
+```rs
+if err is NullException:
+    print("is NullException");
+
+switch(err):
+    NullException:
+        print("Is NullException");
+    NaN:
+        print("Is NaN");
+    _:
+        print("Is something Else");
+```
+
+With this new tool and knowledge solidified, the function `divide` defined above, can now be called in multiple ways:
+
+```rs
+/*  Saves the result in the error, which is of type 'AlgebraicError' but does
+    not do anything with the error. If nothing is done with it, the lsp will
+    recognize it as an unhandled error. A error variable has to be dealt with at some point in the code. */
+flint result = divide(1, 0) catch err;
+if err:
+    // Do something with the error
+```
+
+```rs
+/*  The err variable is only visible in the block after it, it is it's scope.
+    A switch statement could be placed here, for example, but this would
+    result in an additional indentation step, which is bad. This block is
+    meant for handling the error the same way regardless of which error it
+    is. */
+flint result = divide(1, 0) catch err:
+    // _always_ true because the function only returns an 'AlgebraicError'
+    if err is AlgebraicError:
+        // Not always true
+        if err is AlgebraicError::NullException:
+            result = Flint.INF;
+        else:
+            result = 0;
+```
+
+```rs
+/*  The last possibility to handle an error, is a switch statement. Because
+    the syntax 'catch switch(err):' is very unpleasent, a new keyword, 
+    catch_all, can be implemented. This keyword expands the code effectively
+    from:
+    catch_all err:
+        branches...
+    to:
+    catch err:
+        switch(err):
+            branches...
+    and with the 'all' indicates, that every possible error type has to be
+    handled. The '_' operator for the default branch can be used, of course.*/
+flint result = divide(1, 0) catch_all err:
+    NullDivision:
+        print("A null division occured. Result is INF");
+        result = Flint.INF;
+    NaN:
+        print("A NaN error occured");
+    UndefinedReference:
+        print("Some undefined Reference occured");
+
+// or
+flint result = divide(1, 0) catch_all err:
+    NullDivision:
+        print("A null division occured. Result is INF");
+        result = Flint.INF;
+    _:
+        print("Some error occured");
+```
+
+When multiple errors can be returned by the function not every possible error inside the union set of all possible errors has to be handled seperately. 
+
+```rs
+error ErrorSet1:
+    HardCrash, SoftCrash, DamnItCrashed;
+
+error ErrorSet2:
+    FatalCrash, BrickedThePcLol, Bsod;
+
+#throws ErrorSet1::DamnItCrashed, ErrorSet2::Bsod
+def throwAnErrorFfs(bool set1or2):
+    if set1or2:
+        throw(ErrorSet1::DamnItCrashed, "Crash 1");
+    else:
+        throw(ErrorSet2::Bsod, "Crash 2");
+
+throwAnErrorFfs(false) catch_all err:
+    ErrorSet1:
+        print("Error from set 1 occured");
+    ErrorSet2:
+        print("Error from set 2 occured");
+```
+
+This system allows errors to be bundled together, extended and used much like enums. 
 
 ## Enums
 
