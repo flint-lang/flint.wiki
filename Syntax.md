@@ -29,6 +29,7 @@
         - [Avoided Exceptions (early return)](#avoided-exceptions-early-return)
         - [Rust-like exceptions](#rust-like-exceptions)
         - [Assertions instead of errors](#assertions-instead-of-errors)
+    - [Enums](#enums)
     - [Type casting](#type-casting)
 - [Advanced Language Constructs](#advanced-language-constructs)
     - [OOP + DOP = DCP](#oop--dop--dcp)
@@ -455,7 +456,7 @@ This would look like the following:
 
 ```rs
 #throws NULL_DIVISION, NaN
-def divide(float f1, f2) -> float:
+def divide(flint f1, f2) -> flint:
     if f2 == 0:
         throw(NULL_DIVISION, "text");
     if f1 == NaN or f2 == NaN:
@@ -503,6 +504,54 @@ This will not throw an NULL_DIVISION error because it never gets to the part whe
 In the end, i think we will have to implement both ways of doing it. But often times, like in this example, assertions are more beneficial than throwing errors.  
 
 With assertions, a syntax error can be shown whenever the programmer tries to call a method with values which violate the assertions, making it "impossible" to call the function with wrong values. Of course, calling the function with variables as arguments could still violate the assertions.
+
+## Enums
+
+Enums work more or less exactly like errors, syntactically, but a variable can be of this enums type. Also, enums can be subsets of other enums.
+
+```rs
+enum MyGreatEnum:
+    VAL1, VAL2, VAL3;
+
+enum MyEnumSuperset(MyGreatEnum):
+    VAL4, VAL5;
+
+def isEnumOk(MyGreatEnum my_enum) -> bool:
+    return switch(my_enum):
+        VAL1 -> true;
+        VAL2 -> false;
+        VAL3 -> true;
+
+/*  DISCUSSION:
+    Should there be all the enum values from the first enum be inside the set,
+    so MyEnumSuperset = { VAL1, VAL2, VAL3, VAL4, VAL5 } or should there be a
+    "subset" of MyGreatEnum inside MyEnumSuperset, so MES = { MGE, VAL4, VAL5 }?
+
+    I honestly do _not_ know which of both is better, but my first guess would
+    be that the first one seems more natural to me. With errors, the second one
+    makes more sense, but with enums i would say that the first one should be
+    considered ok. I have both implementations below*/
+def isSuperEnumOk(MyEnumSuperset my_enum) -> bool:
+    return switch(my_enum):
+        MyGreatEnum -> false;
+        VAL4 -> true;
+        VAL5 -> false;
+def isSuperEnumOk(MyEnumSuperset my_enum) -> bool:
+    return switch(my_enum):
+        MyGreatEnum -> switch(my_enum as MyGreatEnum):
+            VAL1 -> false;
+            VAL2 -> true;
+            VAL3 -> false;
+        VAL4 -> false;
+        VAL5 -> true;
+def isSuperEnumOk(MyEnumSuperset my_enum) -> bool:
+    return switch(my_enum):
+        VAL1 -> false;
+        VAL2 -> true;
+        VAL3 -> false;
+        VAL4 -> false;
+        VAL5 -> true;
+```
 
 ## Type casting
 
