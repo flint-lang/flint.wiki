@@ -1129,7 +1129,7 @@ data Position:
     flint x;
     flint y;
     flint z;
-    Vector(x, y, z);
+    Position(x, y, z);
 
 data Translation:
     flint speed;
