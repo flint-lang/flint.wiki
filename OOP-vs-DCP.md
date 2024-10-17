@@ -2,10 +2,13 @@ In this page, the Flint DCP approach gets compared with the Java OOP approach.
 
 Lets compare the Flint "program" ([Flint DCP](#flint-dcp)) to a OOP approach (java) Using only classes ([1](#java-oop-without-interfaces)) and then with interfaces ([2](#java-oop-with-interfaces)).
 
-- [Easy (Unpractical) Animal program](#easy-unpractical-animal-program)
+- [Easy (Unpractical) Animal Program](#easy-unpractical-animal-program)
     - [Java OOP without Interfaces](#java-oop-without-interfaces)
     - [Flint DCP](#flint-dcp)
     - [Java OOP with Interfaces](#java-oop-with-interfaces)
+- [Normal (Practical) Game Program](#normal-practical-game-program)
+    - [Java Game](#java-game)
+    - [Flint Game](#flint-game)
 
 # Easy (Unpractical) Animal program
 
@@ -384,7 +387,7 @@ public static void main(String[] args) {
 
 In this comparison, a small game will be built. No graphics or anything alike has to be made. There has to exist a Player and Enemy class, both with health, defense and attacks. These have to be able to hit each other inside the main function in the Game Loop until one of them dies. The Winner has to be printed to the console at the end. Is is relied only on integer values for the whole program, no floats or doubles are needed. The player has an inventory filled with healing potions too. A healing potion can have a specific healing power.
 
-## Java
+## Java Game
 
 In Java, we start by creating the `classes` and the `main function`.
 
@@ -512,7 +515,7 @@ public static void main(String[] args) {
 }
 ```
 
-## Flint
+## Flint Game
 
 In Flint, we first start by thinking about which `data` is and will be needed for the program. Then we think about which `functionalities` are required by the program, and only then, when both of these considerations have been made, we think about which `entities` we need and which data and functionalities these entities should have.
 As seen, with flint each `func` component only cares about its own functionality. If it has to call functions of other func constructs on the entity, a `link` is used. Through the keyword `extern`, a function can be declared as "defined externally, callable from inside". Whenever `extern` is used, the function is required to be marked as `linked` and linked through the entity to a function of another func. This is more or less the "interface" for the called function. The signatures have to be the same, of course.
