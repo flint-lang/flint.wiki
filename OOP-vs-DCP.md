@@ -2,7 +2,16 @@ In this page, the Flint DCP approach gets compared with the Java OOP approach.
 
 Lets compare the Flint "program" ([Flint DCP](#flint-dcp)) to a OOP approach (java) Using only classes ([1](#java-oop-without-interfaces)) and then with interfaces ([2](#java-oop-with-interfaces)).
 
-# Java OOP without interfaces
+- [Easy (Unpractical) Animal program](#easy-unpractical-animal-program)
+    - [Java OOP without Interfaces](#java-oop-without-interfaces)
+    - [Flint DCP](#flint-dcp)
+    - [Java OOP with Interfaces](#java-oop-with-interfaces)
+
+# Easy (Unpractical) Animal program
+
+This comparison between Java and Flint utilizes the least amount of abilities from the Flint programming language. As harder and harder comparisons are made, more and more features from Flint will be used. The amount of code which has to be written with Java vs Flint will (most likely) increase and the complexity and line count difference between the two languages will widen.
+
+## Java OOP without interfaces
 
 ```java
 // The abstract Animal class
@@ -121,7 +130,7 @@ public static void main(String[] args) {
 }
 ```
 
-# Flint DCP
+## Flint DCP
 
 ```rs
 // DATA CONSTRUCTS
@@ -221,7 +230,7 @@ def main():
     dog.setFluffylness(9000);
 ```
 
-# Java OOP with interfaces
+## Java OOP with interfaces
 
 When using interfaces in java, the code becomes more similar to the code produced by Flints DCP approach.
 
