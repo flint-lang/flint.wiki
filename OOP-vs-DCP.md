@@ -422,11 +422,27 @@ class Inventory {
 ```
 
 ```java
-abstract class Character {
+class Character {
     protected int maxHealth;
     protected int health;
     protected int shieldStrength;
     protected int attackStrength;
+
+    protected Character(int maxHealth, int health, int shieldStrength, int attackStrength) {
+        if(maxHealth <= 0)
+            throw new ArgumentException("The maximum amount of health must be bigger than 0!");
+        if(health < 0)
+            throw new ArgumentException("The health cannot be negative!");
+        if(shieldStrength < 0)
+            throw new ArgumentException("The shield strength must be positive!");
+        if(attackStrength < 0)
+            throw new ArgumentException("Attack strength must be positive!");
+
+        this.maxHealth = maxHealth;
+        this.health = health;
+        this.shieldStrength = shieldStrength;
+        this.attackStrength = attackStrength;
+    }
 
     public void heal(int amount) {
         this.health += amount;
@@ -450,20 +466,8 @@ abstract class Character {
 class Player extends Character {
     Inventory inventory;
 
-    public Player(int maxHealth, int health, int attackStrength, int shieldStrength, Inventory inventory) {
-        if(maxHealth <= 0)
-            throw new ArgumentException("The maximum amount of health must be bigger than 0!");
-        if(health < 0)
-            throw new ArgumentException("The health cannot be negative!");
-        if(shieldStrength < 0)
-            throw new ArgumentException("The shield strength must be positive!");
-        if(attackStrength < 0)
-            throw new ArgumentException("Attack strength must be positive!");
-
-        super.maxHealth = maxHealth;
-        super.health = health > maxHealth ? maxHealth : health;
-        super.shieldStrength = shieldStrength;
-        super.attackStrength = attackStrength;
+    public Player(int maxHealth, int health, int shieldStrength, int attackStrength, Inventory inventory) {
+        super(maxHealth, health, shieldStrength, attackStrength)
         this.inventory = inventory;
     }
 
@@ -476,20 +480,8 @@ class Player extends Character {
 ```java
 class Enemy extends Character {
 
-    public Enemy(int maxHealth, int health, int attackStrength, int shieldStrength) {
-        if(maxHealth <= 0)
-            throw new ArgumentException("The maximum amount of health must be bigger than 0!");
-        if(health < 0)
-            throw new ArgumentException("The health cannot be negative!");
-        if(shieldStrength < 0)
-            throw new ArgumentException("The shield strength must be positive!");
-        if(attackStrength < 0)
-            throw new ArgumentException("Attack strength must be positive!");
-
-        super.maxHealth = maxHealth;
-        super.health = health > maxHealth ? maxHealth : health;
-        super.shieldStrength = shieldStrength;
-        super.attackStrength = attackStrength;
+    public Enemy(int maxHealth, int health, int shieldStrength, int attackStrength) {
+        super(maxHealth, health, shieldStrength, attackStrength);
     }
 }
 ```
