@@ -45,6 +45,8 @@
             - [Data](#data)
             - [Func](#func)
             - [Entity](#entity)
+                - [Constructor Simplification](#constructor-simplification)
+                - [Extending from other Entities](#extending-from-other-entities)
     - [Links: Inheritance but different](#links-inheritance-but-different)
         - [Inheritance in Java](#inheritance-in-java)
         - [Inheritance in Flint](#inheritance-in-flint)
@@ -1122,6 +1124,8 @@ func SomeFunc requires(SomeData sd):
 
 #### entity
 
+##### Constructor Simplification
+
 When initializing an entity in, for example, the main method, the initialization is _very_ verbose. For the `data`, `func` and `entity` constructs:
 
 ```rs
@@ -1232,7 +1236,71 @@ def main():
 
 I think this would be even nicer.  
 
-_DISCUSSION_: What if one data has to be completely default and the other only a few varibles have to be? 
+_DISCUSSION_: What if one data has to be completely default and the other only a few varibles have to be?
+
+##### Extending from other Entities
+
+An Entity is just a collextion of data and functionality. The Addition of `link`s does not fundamentally change that, because links only redirect function calls.  
+So...what if any entity can be "extended" from any amount of other entities? This would just mean that all the entities data and func modules also have to be present on the ingerited entit.  
+To clarify the point, here is an Example (The "implementation" of the `data` and `func` modules is ignores here becausethe emphasis lies on entities):
+
+```rs
+data HealthData;
+data TransformData;
+data InventoryData;
+data InputData;
+
+func HealthFunc requires(HealthData hd);
+func TransformFunc requires(TransformData td);
+func InventoryFunc requires(InventoryData id);
+func InputFunc requires(InputData id);
+
+
+entity Character:
+    data:
+        HealthData, TransformData, InventoryData;
+    func:
+        HealthFunc, TransformFunc, InventoryFunc;
+    Character(HealthData, TransformData, InventoryData);
+
+
+entity PlayableCharacter:
+    data:
+        HealthData, TransformData, InventoryData, InputData;
+    func:
+        HealthFunc, TransformFunc, InventoryFunc, InputFunc;
+    Character(HealthData, TransformData, InventoryData, InputData);
+```
+
+In tge above example it is clearly seen that a `Character` could be something like a NPC while the `PlayableCharacter` is a Character but more. And in this "more" lies the "problem".  
+One could imagine that any entity modeled this way would grow exponentially. So, what if something _similar_ to inheritance, would be added? For example, tgere could be implemented a way of declaring, that a `PlayableCharacter` has to use all the data and func modules the `Character` uses, and only the additional modules would have to be declared:
+
+```rs
+// Same Data and Func modules as above
+// Same 'Character' entity as above
+entity PlayableCharacter extends(Character character):
+    data:
+        InputData;
+    func:
+        InputFunc;
+    PlayableCharacter(character, InputData);
+```
+
+The above mentioned example gives multiple take-aways:
+- 1. The syntax is similar to the `requires` keyword for `func` modules
+- 2. The "referenced" `Character` is used in the constructor of the `PlayableCharacter`
+- 3. Tbe `data` and `func` modules from the `Character` are not declared explicitly
+- 4. It looks like OOP despite not being it
+
+With the Example above, the Chaeacter is being added to the Constructor of the PlayableCharacter. The Construction verbosity of such an entiry can be reduced with the methodics explained in the last chapter.  
+But what this "inheritance" also means is, that in order to create a `PlayableCharacter` entity, a normal `Character` has to be created first. This means **any** given Character can *become* a PlayableCharacter with ease.
+
+```rs
+character := Character(...);
+playableCharacter := PlayableCharacter(character, ...); // The character becomes a plaxable character
+```
+
+In the view of the compiler, these two entities do not stand in any relationship to each other, they just both use a lot of the same data and func modules. It should also be mentioned, that all links from the inherited entity stay intact, except foe when they are "overwritten" in the inheritor entity (in this case PlayerCharacter).
 
 ## Links: Inheritance but different
 
