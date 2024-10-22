@@ -29,7 +29,7 @@
         - [Avoided Exceptions (early return)](#avoided-exceptions-early-return)
         - [Rust-like exceptions](#rust-like-exceptions)
         - [Assertions instead of errors](#assertions-instead-of-errors)
-        - [Flint exceptions](#flint-exceptions)
+        - [Flint Errors](#flint-errors)
     - [Enums](#enums)
     - [Type casting](#type-casting)
 - [Advanced Language Constructs](#advanced-language-constructs)
@@ -508,7 +508,7 @@ In the end, i think we will have to implement both ways of doing it. But often t
 
 With assertions, a syntax error can be shown whenever the programmer tries to call a method with values which violate the assertions, making it "impossible" to call the function with wrong values. Of course, calling the function with variables as arguments could still violate the assertions.
 
-### Flint exceptions
+### Flint Errors
 
 The possibilities and ideas expored so far can be condensed into a unified system. First of all, a way has to be found where `custom errors` can be defined which can be used as possible return types of a function. It has been said, that a error is saved in an variable, thus an error is a type of return value (data) on itself.  
 The best approach to errors is to see them as enumerators, or unique identifiers. I do, however, like the approach that Zig is taking to errors. An error of its own is just a "primitive" data type, and custom errors can be a set of given errors.  
@@ -1240,9 +1240,9 @@ _DISCUSSION_: What if one data has to be completely default and the other only a
 
 ##### Extending from other Entities
 
-An Entity is just a collextion of data and functionality. The Addition of `link`s does not fundamentally change that, because links only redirect function calls.  
-So...what if any entity can be "extended" from any amount of other entities? This would just mean that all the entities data and func modules also have to be present on the ingerited entit.  
-To clarify the point, here is an Example (The "implementation" of the `data` and `func` modules is ignores here becausethe emphasis lies on entities):
+An Entity is just a collection of data and functionality. The Addition of `links` does not fundamentally change that, because links only redirect function calls.  
+So...what if any entity can be "extended" from any amount of other entities? This would just mean that all the entities data and func modules also have to be present on the extended entity.  
+To clarify the point, here is an Example (The "implementation" of the `data` and `func` modules is ignored here because the emphasis lies on entities themselves):
 
 ```rs
 data HealthData;
@@ -1269,11 +1269,11 @@ entity PlayableCharacter:
         HealthData, TransformData, InventoryData, InputData;
     func:
         HealthFunc, TransformFunc, InventoryFunc, InputFunc;
-    Character(HealthData, TransformData, InventoryData, InputData);
+    PlayableCharacter(HealthData, TransformData, InventoryData, InputData);
 ```
 
-In tge above example it is clearly seen that a `Character` could be something like a NPC while the `PlayableCharacter` is a Character but more. And in this "more" lies the "problem".  
-One could imagine that any entity modeled this way would grow exponentially. So, what if something _similar_ to inheritance, would be added? For example, tgere could be implemented a way of declaring, that a `PlayableCharacter` has to use all the data and func modules the `Character` uses, and only the additional modules would have to be declared:
+In the above example it is clearly seen that a `Character` could be something like a NPC while the `PlayableCharacter` is like a Character, but more. And in this "more" lies the "problem".  
+One could imagine that any entity modelled this way would grow exponentially. So, what if something _similar_ to inheritance, would be added? For example, there could be implemented a way of declaring that a `PlayableCharacter` has to use all the data and func modules declared inside the `Character`, and only the additional modules would have to be declared explicitly inside the `PlayableCharacter`:
 
 ```rs
 // Same Data and Func modules as above
@@ -1286,21 +1286,98 @@ entity PlayableCharacter extends(Character character):
     PlayableCharacter(character, InputData);
 ```
 
-The above mentioned example gives multiple take-aways:
+The above mentioned example results in multiple take-aways:
 - 1. The syntax is similar to the `requires` keyword for `func` modules
-- 2. The "referenced" `Character` is used in the constructor of the `PlayableCharacter`
-- 3. Tbe `data` and `func` modules from the `Character` are not declared explicitly
-- 4. It looks like OOP despite not being it
+- 2. The "referenced" Character `character` is used in the constructor of the `PlayableCharacter`
+- 3. The `data` and `func` modules from the `Character` are not declared explicitly
+- 4. It looks like OOP despite not being OOP
 
-With the Example above, the Chaeacter is being added to the Constructor of the PlayableCharacter. The Construction verbosity of such an entiry can be reduced with the methodics explained in the last chapter.  
+With the Example above, the Character is being added to the Constructor of the PlayableCharacter. The Construction verbosity of such an entiry can be reduced with the methodics explained in the last chapter.  
 But what this "inheritance" also means is, that in order to create a `PlayableCharacter` entity, a normal `Character` has to be created first. This means **any** given Character can *become* a PlayableCharacter with ease.
 
 ```rs
 character := Character(...);
-playableCharacter := PlayableCharacter(character, ...); // The character becomes a plaxable character
+// The character becomes a playable character
+playableCharacter := PlayableCharacter(character, ...);
 ```
 
-In the view of the compiler, these two entities do not stand in any relationship to each other, they just both use a lot of the same data and func modules. It should also be mentioned, that all links from the inherited entity stay intact, except foe when they are "overwritten" in the inheritor entity (in this case PlayerCharacter).
+In the view of the compiler, these two entities do not stand in any relationship to each other, they just both use a lot of the same data and func modules. It should also be mentioned, that all links from the inherited entity stay intact, except foe when they are "overwritten" in the inheritor entity (in this case PlayerCharacter).  
+
+An entity is just a collection of `data` and `func` modules. If any given entity contains the same data and func modules as an other entity, they are considered equal.
+
+```rs
+entity E1:
+    data:
+        D1, D2;
+    func:
+        F1, F2;
+    E1(D1, D2);
+
+entity E2:
+    data:
+        D1, D2;
+    func:
+        F1, F2;
+    E2(D1, D2);
+```
+
+At this point, it is unclear if the compiler and / or the LSP should shout an error or just a warning. I think a warning is more fitting in this case. The entity `E1` contains the *same* data and functionality as the entity `E2`. There is no valid reason i could think of, why `E2` should even exist, considering its basically just `E1` with a different name.  
+
+Checking for "inheritance" is done with the `has` keyword, just like with errors.  
+In the chapter [Flint Errors](#flint-errors) it is described how the `is` keyword works: `ERR_SET_1 is ERR_SET_2` evaluates to true, if the `ERR_SET_1` is a *superset* of the `ERR_SET_2`. The "inheritance" `has` keyword works in a similar way:
+
+```rs
+// The Position modules and entity
+data PositionData:
+    flint x = 0.0;
+    flint y = 0.0;
+    flint z = 0.0;
+    PositionData(x, y, z);
+
+func PositionFunc requires(PositionData position):
+    def setPosition(flint x, y, z):
+        // This is a "grouping operator". It uses Flints ability to have multiple
+        // variables returned from a function. In this case it is used instead of
+        // position.x = x; position.y = y; position.z = z;
+        position.(x, y, z) = (x, y, z);
+
+entity Position:
+    data: PositionData;
+    func: PositionFunc;
+    Position(PositionData);
+
+
+// The Player modules and entity
+data PlayerData:
+    int health = 0;
+    PlayerData(health);
+
+func PlayerFunc requires(PlayerData player):
+    def incHealth(int amount):
+        player.health += amount;
+
+entity Character extends(Position position):
+    data:
+        PlayerData;
+    func:
+        PlayerFunc;
+    Character(position, PlayerData);
+
+
+def main():
+    position := Position(1.0, 2.0, 3.0);
+    character := Character(position, 100);
+
+    print(Character has Position); // prints 'true'
+    print(character has Position); // prints 'true'
+    print(character has position); // prints 'true'
+
+    print(Position has Character); // prints 'false'
+    print(position has Character); // prints 'false'
+    print(position has character); // prints 'false'
+```
+
+The keyword `has` just inspects which `data` and `func` modules are present on the LHS and RHS of the operator. It evaluates to true whenever $RHS \subseteq LHS$. The `has` keyword, in general, could be written as $\supseteq$ which would result in `LHS` $\supseteq$ `RHS`. This has to be true for both the data and func modules to evaluate to true.
 
 ## Links: Inheritance but different
 
