@@ -1284,6 +1284,15 @@ entity PlayableCharacter extends(Character character):
     func:
         InputFunc;
     PlayableCharacter(character, InputData);
+
+// The compiler will take all 'data' and 'func' modules from
+// the extend entity and put them inside, which results in:
+entity PlayableCharacter:
+    data:
+        HealthData, TransformData, InventoryData, InputData;
+    func:
+        HealthFunc, TransformFunc, InventoryFunc, InputFunc;
+    PlayableCharacter(HealthData, TransformData, InventoryData, InputData);
 ```
 
 The above mentioned example results in multiple take-aways:
