@@ -422,13 +422,13 @@ class Inventory {
 ```
 
 ```java
-class Character {
+class Enemy {
     protected int maxHealth;
     protected int health;
     protected int shieldStrength;
     protected int attackStrength;
 
-    protected Character(int maxHealth, int health, int shieldStrength, int attackStrength) {
+    public Enemy(int maxHealth, int health, int shieldStrength, int attackStrength) {
         if(maxHealth <= 0)
             throw new ArgumentException("The maximum amount of health must be bigger than 0!");
         if(health < 0)
@@ -463,7 +463,7 @@ class Character {
 ```
 
 ```java
-class Player extends Character {
+class Player extends Enemy {
     Inventory inventory;
 
     public Player(int maxHealth, int health, int shieldStrength, int attackStrength, Inventory inventory) {
@@ -473,15 +473,6 @@ class Player extends Character {
 
     public void useNextPotion() {
         super.heal(inventory.useNextPotion());
-    }
-}
-```
-
-```java
-class Enemy extends Character {
-
-    public Enemy(int maxHealth, int health, int shieldStrength, int attackStrength) {
-        super(maxHealth, health, shieldStrength, attackStrength);
     }
 }
 ```
@@ -553,11 +544,11 @@ func HealthF requires(HealthD h):
     #linked
     def heal(int amount):
         h.health -= amount;
-    
+
     #linked
     def recieveDamage(int amount):
         h.health += amount;
-    
+
     def isAlive() -> bool:
         return h.health > 0;
 
@@ -571,7 +562,7 @@ func ShieldF requires(ShieldD shield):
     def defendAttack(int attackStrength):
         int strength = attackStrength - shield.strength;
         recieveDamage(strength >= 0 ? strength : 0);
-    
+
     #linked
     def extern recieveDamage(int amount);
 
@@ -584,24 +575,13 @@ func InventoryF requires(InventoryF inventory):
             inventory.potions = inventory.potions[:^1:];
         else:
             println("No potions left!");
-    
+
     #linked
     def extern heal();
 ```
 
 ```rs
-// ENTETIES
-entity Player:
-    data:
-        HealthD, ShieldD, AttackD, InventoryD;
-    func:
-        HealthF, ShieldF, AttackF, InventoryF;
-    link:
-        ShieldF::recieveDamage to HealthF::recieveDamage,
-        InventoryF::heal to HealthF::heal;
-    Player(HealthD, ShieldD, AttackD, InventoryD);
-
-
+// ENTITIES
 entity Enemy:
     data:
         HealthD, ShieldD, AttackD;
@@ -610,6 +590,15 @@ entity Enemy:
     link:
         ShieldF::recieveDamage to HealthF::recieveDamage;
     Enemy(HealthD, ShieldD, AttackD);
+
+entity Player extends(Enemy enemy):
+    data:
+        InventoryD;
+    func:
+        InventoryF;
+    link:
+        InventoryF::heal to HealthF::heal;
+    Player(enemy, InventoryD);
 ```
 
 ```rs
@@ -631,6 +620,6 @@ def main():
         if not player.isAlive():
             break;
         player.useNextPotion();
-    
+
     println(("Player" if player.isAlive() else "Enemy") + " won!");
 ```
