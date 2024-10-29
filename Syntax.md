@@ -31,6 +31,7 @@
         - [Assertions instead of errors](#assertions-instead-of-errors)
         - [Flint Errors](#flint-errors)
     - [Enums](#enums)
+    - [EnumMap](#enummap)
     - [Type casting](#type-casting)
 - [Advanced Language Constructs](#advanced-language-constructs)
     - [OOP + DOP = DCP](#oop--dop--dcp)
@@ -695,6 +696,24 @@ def isSuperEnumOk(MyEnumSuperset my_enum) -> bool:
         VAL4 -> false;
         VAL5 -> true;
 ```
+
+## EnumMap
+
+An `EnumMap` is just that: A map where all keys have to be of a given enum and the values type has to be a primitive type. By constraining the possibilities for the key, the map has a fixed size, thus a fixed size in memory. 
+
+```rs
+enum ExampleEnum:
+    VAL1, VAL2, VAL3;
+
+def main():
+    val := ExampleEnum.VAL2;
+    EnumMap<ExampleEnum, flint> enumMap;
+    enumMap[val] = 10.0;
+    enumMap[ExampleEnum.VAL3] = 2.0;
+    print(enumMap); // Prints '[ VAL1: 10.0, VAL2: 0.0, VAL3: 2.0 ]'
+```
+
+It is unsure if the viable data types for the values of the map should be extendd to also support data or even entity types.
 
 ## Type casting
 
