@@ -57,6 +57,7 @@
             - [Calling 'super' methods](#calling-super-methods)
     - [OOP Rules](#oop-rules)
         - [(Un)ignored return values](#unignored-return-values)
+    - [Generics](#generics)
     - [Arrays](#arrays)
         - [Rectangle Arrays](#rectangle-arrays)
         - [Jagged Arrays](#jagged-arrays)
@@ -1634,6 +1635,74 @@ elementa.incrementValue(5);
 // This singifys unused return values, thus no return values can be "forgotten"
 // (This is most useful when returning multiple variables from a function)
 _ = elementa.incrementValue(5);
+```
+
+## Generics
+
+Generics are handled more or less exactly like they are handled in Java syntax wise. The geberic types have to be wrapped in `<>`. Any number of generic types are possible, but each Tyoe has to be used at least once, otherwise a syntax warning / or error will be displayed.  
+It remains unclear how "inheritance" of a generic type should be handled because it should (maybe) be differentiated between `data` and `entity` types. For now, lets assume a generic type can be any possible construct.
+
+```rs
+// Generic Data
+data GenericData<T>:
+    T value;
+    GebericData(value);
+
+data GenericDataM<T, U>:
+    T value1;
+    U value2;
+    GenericDataM(value1, value2);
+```
+
+```rs
+// Generic Func
+func GenericFunc<T> requires(GenericData<T> gd):
+    def setValue(T value):
+        gd.value = value;
+
+    def getValue() -> T:
+        return gd.value;
+
+func GenericFuncM<T, U> requires(GenericDataM<T, U> gdm):
+    def setValues(T v1, U v2):
+        gdm.(value1, value2) = (v1, v2);
+
+    def getValues() -> (T, U):
+        return gdm.(value1, value2);
+```
+
+```rs
+// Generic Entity
+entity Generic<T>:
+    data:
+        GenericData<T>;
+    func:
+        GenericFunc<T>;
+    Generic(GenericData);
+
+entity GenericM<T, U>:
+    data:
+        GenericDataM<T, U>;
+    func:
+        GenericFuncM<T, U>;
+    GenericM(GenericData);
+```
+
+As seen, the creation of generic data, functionality or even entities is pretry straight forward.  Inside a func entity, the geberic data type declared in the head of its declaration can be used throughout the funcs functions. It does not have to be declared in every function definition. Only when a different generic type than the one declared in the head has to be used in a function it has to be declared explicitely. 
+Below is an example of a possible main function using the above declared constructs.
+
+```rs
+def main():
+    g1 := Generic<int>(17);
+    g1.setValue(30);
+    print(g1.getValue); // prints '30'
+
+    g2 := GenericM<flint, str>(3.2, "ok");
+    g2.setValues(4.5, "not ok");
+    g2.setValues(_, "ok");
+    (v1, v2) := g2.getValues();
+    print(v1); // prints '4.5'
+    print(v2); // prints 'ok'
 ```
 
 ## Arrays
