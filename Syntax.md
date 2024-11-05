@@ -57,6 +57,7 @@
             - [Calling 'super' methods](#calling-super-methods)
     - [OOP Rules](#oop-rules)
         - [(Un)ignored return values](#unignored-return-values)
+    - [Monolithic Entities](#monolithic-entities)
     - [Generics](#generics)
     - [Arrays](#arrays)
         - [Rectangle Arrays](#rectangle-arrays)
@@ -1635,6 +1636,74 @@ elementa.incrementValue(5);
 // This singifys unused return values, thus no return values can be "forgotten"
 // (This is most useful when returning multiple variables from a function)
 _ = elementa.incrementValue(5);
+```
+
+## Monolithic Entities
+
+The separation of `data`, `func` and `entities` may be confusing or hard to wrap your head around for newcomers or unexperienced programmers. Also, when only a single data and func construct are needed, the added boiler plate is tremendous. With eliminating the data and func constructs and letting them generate from the monolithic entity the code becomes much simpler to understand for newcomers and much less verbose.  
+This also means, that when an entity is declared as monolithic, some aspects of flints DCP should be disabled:
+- There should be no way to include `data` or `func` constructs inside a monolithic `entity`
+- Links could be invalid and not appliccable to monolithic entities, because a links purpose is to link functions of different func constructs to one another. But, a monolithic entity could still extend from another entity, or multiples, and whenever extending from other entities, the functions with the same signature have to be declared through links. Ultimately, links should be marked as a warning whenever no extension takes place, but are perfectly allowed when ther is some kind of extension taking place.  
+
+With these adjustments, monolithic entities can easily be implemented and the yield the same amount of performance and separation as the "normal" approach. It becomes a problem when the monolithic entity becomes too large, in that case the DCP separation is preferable. But for learning purposes, and for very small entities, the monolithic approach is very attractive.
+
+```rs
+// INSTEAD OF THIS
+
+data SomeData:
+    int value1;
+    flint value2;
+    SomeData(value1, value2);
+
+func SomeFunc requires(SomeData d):
+    def increase_value(int increment):
+        d.value1 += increment;
+
+    def increase_value(flint increment):
+        d.value2 += increment;
+
+entity SomeEntity:
+    data:
+        SomeData;
+    func:
+        SomeFunc;
+    SomeEntity(SomeData);
+
+// YOU CAN DO THIS
+entity SomeEntity:
+    data:
+        int value1;
+        flint value2;
+    func:
+        def increase_value(int increment):
+            value1 += increment;
+
+        def increase_value(flint increment):
+            value2 += increment;
+
+    SomeEntity(value1, value2);
+
+// WHICH THROUGH THE COMPILER WILL EXPAND TO THIS
+data SomeEntity_D:
+    int value1;
+    flint value2;
+    SomeEndity_D(value1, value2);
+
+func SomeEntity_D requires(SomeEntity_D d):
+    def increase_value(int increment):
+        d.value1 += increment;
+
+    def increase_value(flint increment):
+        d.value2 += increment;
+
+entity SomeEntity:
+    data:
+        SomeEntity_D;
+    func:
+        SomeEntity_F;
+    SomeEntity(SomeEntity_D);
+
+// WHICH IS THE _SAME_ AS THE FIRST ONE, BUT MUCH LESS VERBOSE
 ```
 
 ## Generics
