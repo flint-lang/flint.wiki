@@ -1786,15 +1786,58 @@ In Flint, there are no `null`s, and thats a good thing!
 
 ## Concurrency
 
-```rs
+The clear separation of data and functionality makes Flint inheritely concurrent. Most operations on a larger quantity of entities can be parallelized. Alltough this makes concurrency very easy, a single problem, how to handle shared data, emerges. To tackle this problem, a new keyword has to be added: `shared`.
+`shared` can only be applied on whole data constructs, making it unique in memory. With this keyword emerge multiple rules for how and when to use it:
 
+1. Whenever data is `shared` it *can not* be initialized
+2. Each field in a `shared data` construct must have a default value
+3. A `shared data` construct is neither allowed to have a constructor, nor is it allowed to be used inside the constructor of an entity using the `shared data` construct
+
+```rs
+data SomeNormalData:
+    int count;
+    flint distance;
+    SomeNormalData(count, distance);
+
+shared data SomeSharedData:
+    int count = 0;
+    flint distance = 0.0;
+
+
+func SomeNormalFunc requires(SomeNormalData d):
+    def incrementCountBy(int inc):
+        d.count += inc;
+
+    def getCount() -> int:
+        return d.count;
+
+func SomeSharedFunc requires(SomeSharedData d):
+    def incrementCountBy(int inc):
+        d.count += inc;
+
+    def getCount() -> int:
+        return d.count;
+
+
+entity SomeEntity:
+    data:
+        SomeNormalData, SomeSharedData;
+    func:
+        SomeNommalFunc, SomeSharedFunc;
+    SomeEntity(SomeNormalData);
 ```
+
+As seen, the `func` construct does not change whether it acts upon `shared` or "normal" data. At this point it is unclear if there even has to be made any differentiation at all. I do not see any reason on why it cannot be the same. If a function is called in parallel, it is not called inside the entity (or better said the func) but outside of it over a range of entities, thus removing the need to change the `func` construct at all.
+
+`shared data` is considered thread-save, because it automatically implements access mutexes. Also, it can be used outside of threads to share data between entities, even when they are not called concurrently.
 
 ### Builtin Functions
 
-Flint comes with a few builtin function utilizing its concurrency abilities. In every function there is an argument called `FUNC_OR_ENTITY_TYPE` which is used to declare on which entities the operations are made. Because no `func` can exist on its own, but only exist mounted onto an `entity`, the operations can only run on entities. If a `func` type is given, the operation will be executed on *every entity which has the given func construct*.  
-The argument `FUNCTION_REFERENCE` expects a reference to the function which will be called concurrently. This is done via `TYPE::FUNCTION_NAME` without the parenthesis or any arguments. How the passing of arguments will be handled will be seen. Maybe using `TYPE::FUNCTION_NAME(ARGS)` can still be seen as a function reference rather than a function call, which would look like `TYPE.FUNCTION_NAME(ARGS)`.  
-The use of `::` for references, no matter if arguments are passed or not, makes it easier to differentiate function references from function calls. 
+Flint comes with a few builtin function utilizing its concurrency abilities. In every function there is an argument called `FUNC_OR_ENTITY_TYPE` which is used to declare on which entities the operations are made. Because no `func` can exist on its own, but only exist mounted onto an `entity`, the operations can only run on entities. If a `func` type is given, the operation will be executed on *every entity which has the given func construct*.
+
+The argument `FUNCTION_REFERENCE` expects a reference to the function which will be called concurrently. This is done via `TYPE::FUNCTION_NAME` without the parenthesis or any arguments. How the passing of arguments will be handled will be seen. Maybe using `TYPE::FUNCTION_NAME(ARGS)` can still be seen as a function reference rather than a function call, which would look like `TYPE.FUNCTION_NAME(ARGS)`.
+
+The use of `::` for references, no matter if arguments are passed or not, makes it easier to differentiate function references from function calls.
 
 #### run_on_all
 
