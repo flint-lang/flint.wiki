@@ -59,6 +59,7 @@
         - [(Un)ignored return values](#unignored-return-values)
     - [Monolithic Entities](#monolithic-entities)
     - [Optionals](#optionals)
+    - [Concurrency](#concurrency)
     - [Generics](#generics)
     - [Arrays](#arrays)
         - [Rectangle Arrays](#rectangle-arrays)
@@ -1774,6 +1775,10 @@ def main():
 
 Overall, the `Opt` type, similar to Rusts `Option` enables _null-free_ operation and a more memory safe programming approach, making Flint less pround for runtime failures such as the famous `NullPointerException` or `NullReferenceException` when trying to acces fields or functions on an object which is `null`.  
 In Flint, there are no `null`s, and thats a good thing!
+
+## Concurrency
+
+
 
 ## Generics
 
