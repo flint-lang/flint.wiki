@@ -1703,8 +1703,76 @@ entity SomeEntity:
         SomeEntity_F;
     SomeEntity(SomeEntity_D);
 
-// WHICH IS THE _SAME_ AS THE FIRST ONE, BUT MUCH LESS VERBOSE
+// WHICH IS THE _SAME_ AS THE FIRST ONE
 ```
+
+## Optionals
+
+Flint does not have something like a `null` object or `nullptr` pointer. Flint relies on the fact that either there is *something* or *nothing*. This is realized through the `Opt` type. It works exactly like the `Option` type in Rust. It is used whenever it is expected that a field can be "empty" or, more specific, contains "nothing".
+
+```rs
+data SomeData:
+    Opt<int> value;
+    Opt<str> desc;
+    SomeData(value, desc);
+
+def main():
+    someData := SomeData(None, None);
+    someData.value = Some(10);
+    someData.desc = Some("description");
+
+    // Accessing is done by unwrapping the opt type through a switch
+    switch(someData.value):
+        None:
+            print("no value present in the 'value' field of the data");
+        Some(value):
+            print($"The 'value' is: {value}");
+
+    str description = switch(someData.desc):
+        None -> "None";
+        Some(desc) -> desc;
+         
+    print($"The 'desc' is: {description}");
+```
+
+Often, it is not cared about the `Opt` being `None`. Often it is required that the value stored in `Some` has to be accessed by unwrapping the `Opt` in a more line-efficient way. This is done through the introduction of the `?` operator. It can be used to access the value of the `Opt` directly, if there is any value saved. Here is an example of the `?` operator being used:
+
+```rs
+entity SomeEntity:
+    data:
+        SomeData value;
+    func:
+        def getValue() -> SomeData:
+            return value;
+        def setValue(SomeData sd):
+            value = sd;
+    SomeEntity(value);
+
+def main():
+    Opt<SomeEntity> entityMaybe = None;
+
+    // Checks if entityMaybe is 'None' or 'Some'
+    // If it is 'None', this whole expression returns 'None'
+    // If it is 'Some', this whole expression returns 'Some(SomeData)'
+    entityMaybe?.getValue();
+    // This means that unwrapping an Opt type and aggregating a function call after
+    // it results in an 'Opt<ResultType>' being returned, not the 'ResultType' itself
+    // This results in a syntax error: 
+    //    "Type 'SomeData' does not match return type 'Opt<SomeData>'"
+    SomeData result = entityMaybe?.getValue();
+
+    // There remains the possibility that the result can be "None".
+    // When not using the return value of functions, or when the function
+    // does not have any return values, unwrapping can be used esasily
+    entityMaybe?.setValue(SomeData(10, "brr"));
+    // BUT there is a risk with unwrapping. It is possible that 'entityMaybe' was 'None',
+    // this means that the value of 'entityMaybe' was not set at all. It is better practice
+    // to explicitely declare what should happen when 'entityMaybe' is 'None', for example
+    // a console print informing that setting the variable failed.
+```
+
+Overall, the `Opt` type, similar to Rusts `Option` enables _null-free_ operation and a more memory safe programming approach, making Flint less pround for runtime failures such as the famous `NullPointerException` or `NullReferenceException` when trying to acces fields or functions on an object which is `null`.  
+In Flint, there are no `null`s, and thats a good thing!
 
 ## Generics
 
