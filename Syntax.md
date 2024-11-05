@@ -60,6 +60,14 @@
     - [Monolithic Entities](#monolithic-entities)
     - [Optionals](#optionals)
     - [Concurrency](#concurrency)
+        - [Builtin Functions](#builtin-functions)
+            - [run_on_all](#run-on-all)
+            - [map_on_all](#map-on-all)
+            - [filter_on_all](#filter-on-all)
+            - [reduce_on_all](#reduce-on-all)
+            - [parallel_for](#parallel-for)
+            - [reduce_on_pairs](#reduce-on-pairs)
+            - [partition_on_all](#partition-on-all)
     - [Generics](#generics)
     - [Arrays](#arrays)
         - [Rectangle Arrays](#rectangle-arrays)
@@ -1778,6 +1786,87 @@ In Flint, there are no `null`s, and thats a good thing!
 
 ## Concurrency
 
+```rs
+
+```
+
+### Builtin Functions
+
+Flint comes with a few builtin function utilizing its concurrency abilities. In every function there is an argument called `FUNC_OR_ENTITY_TYPE` which is used to declare on which entities the operations are made. Because no `func` can exist on its own, but only exist mounted onto an `entity`, the operations can only run on entities. If a `func` type is given, the operation will be executed on *every entity which has the given func construct*.  
+The argument `FUNCTION_REFERENCE` expects a reference to the function which will be called concurrently. This is done via `TYPE::FUNCTION_NAME` without the parenthesis or any arguments. How the passing of arguments will be handled will be seen. Maybe using `TYPE::FUNCTION_NAME(ARGS)` can still be seen as a function reference rather than a function call, which would look like `TYPE.FUNCTION_NAME(ARGS)`.  
+The use of `::` for references, no matter if arguments are passed or not, makes it easier to differentiate function references from function calls. 
+
+#### run_on_all
+
+`run_on_all(FUNC_OR_ENTITY_TYPE, FUNCTION_REFERENCE)`
+
+`run_on_all` simply executes the given function on all entities which have this function available to them, or on a given type of entities. It does not store nor return any results.
+
+This means this function can only be used on functions not returning a value. Or, this has to be thought for, the result can simply be ignored. I think the second approach is better and easier to use.
+
+
+#### map_on_all
+
+`map_on_all(FUNC_OR_ENTITY_TYPE, FUNCTION_REFERENCE) -> List<ResultType>`
+
+Similar to `map` in functional programming, `map_on_all` would apply a function across all instances of a specified type, collecting results in a new list.
+
+Each entity would process the function independently, making it well-suited for embarrassingly parallel tasks like transforming data or applying calculations across elements in a collection.
+
+
+#### filter_on_all
+
+`filter_on_all(FUNC_OR_ENTITY_TYPE, PREDICATE) -> List<EntityType>`
+
+Executes a predicate function on all entities and returns a list of entities that satisfy the condition.
+
+Each entity evaluates the predicate independently, allowing the runtime to distribute these checks across multiple threads.
+
+In a game, `filter_on_all` could identify all active NPCs within a certain distance, parallelizing the filter for large maps with hundreds of NPCs. In simulations, it could filter particles within specific energy levels, helping optimize physics calculations.
+
+
+#### reduce_on_all
+
+`reduce_on_all(FUNC_OR_ENTITY_TYPE, FUNCTION_REFERENCE, INITIAL_VALUE) -> ResultType`
+
+Implements a reduction operation, combining results from all instances into a single final value.
+
+Each entity performs its part of the computation independently, with partial results aggregated. This operation could use divide-and-conquer to split tasks across threads.
+
+This could be used for summing values across entities, such as calculating the total kinetic energy in a particle system. This approach is also applicable in financial modeling, for cumpeting aggregate metrics across entities.
+
+
+#### parallel_for
+
+`parallel_for(range, FUNCTION_REFERENCE)`
+
+Executes a function across a range of values in parallel. This is similar to `parallel_for` in languages like `C++` but tailored to Flint's data-centric model, potentially applying a function across any range or collection of entities.
+
+The function divides the range among multiple threads, with each thread processing a subset of values or entities.
+
+In machine learning pre-processing, `parallel_for` could iterate over a range of data samples, applying transformations independently across threads.
+
+
+#### reduce_on_pairs
+
+`reduce_on_pairs(FUNC_OR_ENTITY_TYPE, FUNCTION_REFERENCE, PAIRWISE_FUNC) -> ResultType`
+
+Applies a function to pairs of entities, combining results in a single final value.
+
+Entities are grouped in pairs, and the operation is parallelized for each pair, combining their states as specified.
+
+Useful for clustering or finding relationships in data, like comparing distances between particles or finding closest pairs of points in a large dataset.
+
+
+#### partition_on_all
+
+`partition_on_all(FUNC_OR_ENTITY_TYPE, PARTITION_KEY_FUNCTION) -> List<List<EntityType>>`
+
+Partitions entities into groups based on a key function, with each group running in parallel.
+
+Flint's runtime could split and run each partition in parallel, allowing focused operations on each subset.
+
+In network simulations, `partition_on_all` could categorize nodes by type, parallelizing actions per node group.
 
 
 ## Generics
