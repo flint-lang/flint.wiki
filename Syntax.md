@@ -58,6 +58,7 @@
     - [OOP Rules](#oop-rules)
         - [(Un)ignored return values](#unignored-return-values)
     - [Monolithic Entities](#monolithic-entities)
+    - [Optionals](#optionals)
     - [Generics](#generics)
     - [Arrays](#arrays)
         - [Rectangle Arrays](#rectangle-arrays)
