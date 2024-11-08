@@ -27,7 +27,7 @@
         - [Handled Exceptions without boilerplate if statement](#handled-exceptions-without-boilerplate-if-statement)
         - [Custom Handled Exceptions](#custom-handled-exceptions)
         - [Avoided Exceptions (early return)](#avoided-exceptions-early-return)
-        - [Rust-like exceptions](#rust-like-exceptions)
+        - [Zig-like exceptions](#zig-like-exceptions)
         - [Assertions instead of errors](#assertions-instead-of-errors)
         - [Flint Errors](#flint-errors)
     - [Enums](#enums)
@@ -464,7 +464,7 @@ print(result);
 // This will print 'Dividing by 0 is generally a bad idea. Please don't.' and 'null' without an error being thrown
 ```
 
-### Rust-like exceptions
+### Zug-like exceptions
 
 To make use of the ability of errors to be variables, which do not break the flow of operation, i had an idea for exceptions.  
 What if a function can throw errors by the programer and every possible thrown error _has_ to be handled in order to be able to compile the program.  
@@ -969,7 +969,7 @@ much much nicer separation of data and functionality takes place.
 
 #### data
 
-In the data construct, the arguments for the constructor can be asserted with the `assertArgument` method. It is very easy to add to an existing data constructor.
+In the data construct, the arguments for the constructor can be asserted with the `assertArg` method and to check if a variable is valid whenver it is written to that variable the `assert` method can be used. It is very easy to add to an existing data constructor.
 
 ```rs
 // The default constructor without asserts
@@ -978,69 +978,7 @@ data Distance:
     flint increment;
     Distance(length, increment);
 
-// The constructor with assertions about the given arguments
-data Distance:
-    int length;
-    flint increment;
-    Distance(length, increment):
-        assertArgument(length, length > 0, "The length must be greater than zero!");
-        assertArgument(increment, increment < length, "The increment must be smaller than the total distance!");
-        assertArgument(increment, increment > 0, "The increment must be greater than zero!");
-```
-
-This ensures that any given data can only be instantiated with the correct data passed to it, and is easy to read too. The syntax for the assertion is `assertArgument(_argument_, _condition_, _messageIfConditionFails_)`.
-
-Giving the argument to the method is mandatory, it wouldn't have any difference from `assertTrue` if it would not act upon an argument. Giving the argument also enables the compiler to give a warning when the argument is not used inside the condition. 
-Also, only enabling the `asseerArgument` method here simplyfies the parsing step, otherwise all assertXYZ methode would be valid and that is more complicated to integrate into the initialisation step.
-
-BUT this does not (yet) fix an emerging issue: what if the data's integrity should not only be ensured when initializing the data, but everytime it gets changed? This can easily be achieved (even alongside the existing `assertArgument` method), but i think it is best if this gets replaced by the new system.
-
-There are two (and a half) possibilities how to implement this. The first possibility is, to declare all asserts directly when declaring the variables.
-
-```rs
-// Directly at the data declaration, making it somewhat confusing if the data class gets bigger
-data Distance:
-    int length:
-        assert(length > 0, "The length must be greater than zero!");
-    flint increment:
-        assert(increment < length, "The increment must be smaller than the total distance!");
-        assert(increment > 0, "The increment must be greater than zero!");
-    Distance(length, incrememt);
-```
-
-This brings the mayor advantage of simplicity. The assert can be written directly under the variable, without a need to reference the variable or with a complicated method name. 
-A simple `assert(...)` is enough.
-
-The socond possibility is, to declare all asserts stacked below the constructor.
-
-```rs
-// All asserts stacked beneath the constructor
-data Distance:
-    int length;
-    flint increment;
-    Distance(length, increment);
-    assert(length, length > 0, "Length must...");
-```
-
-I do *not* like this approach whatsoever. Its not easy to read and long to write. Ultimately the `assert` statements below the constructor would be very clunky, which variables have which assertions will be unclear, where the constructor is written inside all of these asserts will be unclear, and so on. Overall, a _really_ bad approach.
-
-The third option is way better and on par with the first one: to use two different methods in the constructor, where `assertArg` will be called when constructing the data and `assertVar` will be called whenever the variable changes, but is not called `assertVar` but just `assert`. 
-
-```rs
-// All in the constructor
-data Distance:
-    int length;
-    flint increment;
-    Distance(length, increment):
-        assertVar(length, length > 0, "");
-        assertArg(length, length > 0, "");
-        ...
-```
-
-There can also be used a middleground option, where variable specific asserts are written at the variables with a simple `assert` and constructor specific asserts are written with `assertArg`. This needs to be discussed furrher. My favourite is the simple assert + constructor asserts.
-
-```rs
-// The middle ground
+// Using assertions to guarantee valid data states
 data Distance:
     int length:
         assert(length > 0, "The length must be greater than zero!");
