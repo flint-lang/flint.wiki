@@ -556,7 +556,7 @@ def divide(flint f1, f2) -> flint:
     return f1 / f2;
 ```
 
-However, the syntax for actually "catching" the errors will have to be altered a bit. Instead of direclty _enforcing_ a switch statement after the catch statement like shown in the chapter [rust-like exceptions](#rust-like-exceptions), some changes have to be made.  
+However, the syntax for actually "catching" the errors will have to be altered a bit. Instead of direclty _enforcing_ a switch statement after the catch statement like shown in the chapter [zig-like exceptions](#zig-like-exceptions), some changes have to be made.  
 First of all, it is now possible to check if a given error is part of a given subset of errors with the `is` keyword. Unlike with inheritance, which is not built into Flint, the `is` keyword is strictly used for errors and enums to check if a given error is inside the subset in the right hand side:  
 
 ```
