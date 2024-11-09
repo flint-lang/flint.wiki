@@ -1925,6 +1925,46 @@ def main():
 
 ## Variants
 
+A `variant` is a data type in Flint which is more or less like an `Opt`, except that it can not be either `None` or `Some`, but can be `None` or any other declared type from a type list. But it is best shown:
+
+```rs
+data SomeData:
+    ...
+func SomeFunc:
+    ...
+entity SomeEntity:
+    ...
+entity SomeEntity2:
+    func: SomeFunc;
+    ...
+entity SomeEntity3:
+    ...
+
+variant MyVariant:
+    SomeData, SomeFunc, SomeEntity;
+```
+
+Because a variant is like a type definition, i was thinking to giving it the keyword `type` but that would be way less descriptive about what it actually is.
+A variant can be unwrapped just like any `Opt`:
+
+```rs
+def main():
+    MyVariant variant = 
+    variant = SomeData(); // valid
+    variant = SomeEntity(); // valid
+    variant = SomeEntity2(); // valid because of SomeFunc
+    variant = SomeEntity3(); // invalid
+
+    str res = switch(variant):
+        None -> "nothing";
+        SomeData(sd) -> $"SomeData: '{sd}'";
+        SomeFunc(sf) -> $"SomeFunc: '{sf}'";
+        SomeEntity(se) -> $"SomeEntity: '{se}";
+    print(res);
+```
+
+Variants offer type variability while not allowing _any_ type, keeping the types explicit like in the rest of the language.
+
 ## Lambdas
 
 ## Arrays
