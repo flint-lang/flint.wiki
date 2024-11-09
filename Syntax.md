@@ -69,11 +69,16 @@
             - [reduce_on_pairs](#reduce-on-pairs)
             - [partition_on_all](#partition-on-all)
     - [Generics](#generics)
+    - [Variants](#variants)
+    - [Lambdas](#lambdas)
     - [Arrays](#arrays)
         - [Rectangle Arrays](#rectangle-arrays)
         - [Jagged Arrays](#jagged-arrays)
         - ['for all' operator](#for-all-operator)
         - [Using the swap operator efficiently](#using-the-swap-operator-efficiently)
+- [Future Language Constructs](#future-language-constructs)
+    - [Unsafe Block](#unsafe-block)
+    - [Extern Calls](#extern-calls)
 
 # General file requirements
 
@@ -1918,6 +1923,10 @@ def main():
     print(v2); // prints 'ok'
 ```
 
+## Variants
+
+## Lambdas
+
 ## Arrays
 
 ### Rectangle Arrays
@@ -2153,3 +2162,9 @@ def swapArrayOrderSwap(int[] arr) -> int[]:
         arr[i] <-> arr[biggestIdx - i]
     return arr;
 ```
+
+# Future Language Constructs
+
+## Unsafe Block
+
+## Extern Calls
