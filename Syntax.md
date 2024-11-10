@@ -71,6 +71,7 @@
     - [Generics](#generics)
     - [Variants](#variants)
     - [Lambdas](#lambdas)
+        - [fn type](#fn-type)
     - [Arrays](#arrays)
         - [Rectangle Arrays](#rectangle-arrays)
         - [Jagged Arrays](#jagged-arrays)
@@ -1966,6 +1967,107 @@ def main():
 Variants offer type variability while not allowing _any_ type, keeping the types explicit like in the rest of the language.
 
 ## Lambdas
+
+Flint has support for lambdas, both short and long versions. Lambdas can be used everywhere, where a function reference is expected, for example in the co concurrent function `run_on_all` which expects a function reference as its second argument. A short lambda is pretty straight forward:
+
+```rs
+run_on_all(Entity, (Entity e) -> e.doStuff());
+```
+
+As seen, the argument(s) of the lambda have to be strongly typed, they cannot emerge inherently by the signature of the function they are used in. This both enhances readability of the lambdas and increases the type checking abilities of flint. Short lambdas are used when only one action has to be made.
+
+Long lambdas do have a body and can return values. They look very similar to a regular function definition (`def`).
+
+```rs
+List<Entity> = filter_on_all(Entity, (Entity e) -> bool:
+    int value = e.doStuff() * 2;
+    return e.isSomething(value);
+);
+```
+
+This may look confusing at first, but there is a way to make the code clearer.
+
+### `fn` type
+
+Both the short and long lambdas are of type `fn`. `fn` is a shorthand for function. A function variable can exactly be called as a function itself.
+
+```rs
+fn short = (Entity e) -> e.doStuff();
+
+run_on_all(Entity, short);
+```
+
+```rs
+fn predicate = (Entity e) -> bool:
+    int value = e.doStuff() * 2;
+    return e.isSomething(value);
+
+List<Entity> = filter_on_all(Entity, predicate);
+```
+
+Because a `fn` is a variable and can be saved to memory, a `fn` variable can even be saved to a `data` construct, for example as a const:
+
+```rs
+data Cell:
+    flint capacity;
+    const fn degrade = (Cell cell) -> void:
+        cell.capacity *= 0.95;
+    Cell(capacity);
+
+def main():
+    Cell[] cells = Cell[1000](Cell(1.0));
+
+    for _, cell in cells:
+        Cell::degrade(cell);
+```
+
+This is only a small example, but implementing a way to save functions as values, and maybe pass them to other functions, as long as the sigmature of the function is correct, is a great addition.
+
+Now the only remaining open part is to _strongly type a `fn` signature_. I have thought about this part for quite a bit before setteling on the following syntax to strongly type a `fn` variable:
+
+```rs
+fn<[argument-types] -> [return-types]>
+```
+
+This syntax wraps the argument and return types in `<>`, groupung them together to clarify it as a single type. Because these symbols (`<>`) are only used as wrappers in the context of generic typing, this is a perfect fit here, as the fn signature is being typed. Here is an example of that signature:
+
+```rs
+def applyOperation(fn<int, int -> int> operation, int x, int y) -> int:
+    return operation(x, y);
+
+def main():
+    fn<int, int -> int> add = (int x, y) -> x + y;
+    fn<int, int -> int> multiply = (int x, y) -> x * y;
+
+    int addition = applyOperation(add, 5, 3);
+    print(addition); // prints '8'
+
+    int multiplication = applyOperation(multiply, 5, 3);
+    print(multiplication); // prints '15'
+```
+
+As seen, this system of **typing signatures** can become very powerful very quick, especially in higher order functions:
+
+```rs
+// A function which takes a function in as its first argument
+fn<fn<int, int -> bool> -> int> higherOrderFunction;
+```
+
+There exist two special edge cases, howewer, which both have a bit of altered syntax.
+
+First, the possibility of no return type. When a fn should not have a return type, the return type in the signature must be defined as void:
+
+```rs
+fn<int -> void> printNumber = (int x) -> print(x);
+```
+
+Second, a function with no arguments but a return value. In this case, the empty arguments are represented by `()` to signify an empty arguments list. This may look like this:
+
+```rs
+fn<() -> int> meaningOfLife = () -> 42;
+```
+
+This visually signifys the absence of arguments. The special case of `fn<() -> void>` is kinda rediculous in my mind. A function that just... *does* something...but it theoretically can be declared, yay.
 
 ## Arrays
 
