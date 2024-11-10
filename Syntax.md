@@ -71,7 +71,8 @@
     - [Generics](#generics)
     - [Variants](#variants)
     - [Lambdas](#lambdas)
-        - [fn type](#fn-type)
+        - ['fn' Type](#fn-type)
+        - [Signature Typing](#signature-typing)
     - [Arrays](#arrays)
         - [Rectangle Arrays](#rectangle-arrays)
         - [Jagged Arrays](#jagged-arrays)
@@ -1987,7 +1988,7 @@ List<Entity> = filter_on_all(Entity, (Entity e) -> bool:
 
 This may look confusing at first, but there is a way to make the code clearer.
 
-### `fn` type
+### 'fn' Type
 
 Both the short and long lambdas are of type `fn`. `fn` is a shorthand for function. A function variable can exactly be called as a function itself.
 
@@ -2022,6 +2023,8 @@ def main():
 ```
 
 This is only a small example, but implementing a way to save functions as values, and maybe pass them to other functions, as long as the sigmature of the function is correct, is a great addition.
+
+### Signature Typing
 
 Now the only remaining open part is to _strongly type a `fn` signature_. I have thought about this part for quite a bit before setteling on the following syntax to strongly type a `fn` variable:
 
