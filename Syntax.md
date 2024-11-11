@@ -48,6 +48,7 @@
             - [Entity](#entity)
                 - [Constructor Simplification](#constructor-simplification)
                 - [Extending from other Entities](#extending-from-other-entities)
+                - [The 'has' keyword](#the-has-keyword)
     - [Links: Inheritance but different](#links-inheritance-but-different)
         - [Inheritance in Java](#inheritance-in-java)
         - [Inheritance in Flint](#inheritance-in-flint)
@@ -777,11 +778,11 @@ you get `DCP`, `Data Centric Programming`.
 
 ### Example
 
-#### data classes
+#### data constructs
 
 ```rs
 /**
-Data classes. Data classes have to be instantiated and they have to be
+Data constructs. Data constructs have to be instantiated and they have to be
 filled with data when doing so. The Constructor has no body, but the name of
 the variables is given to define the argument sequence. The given argument
 is saved to the field with the same name.
@@ -806,16 +807,16 @@ data Wing:
     Wing(hasFeathers);
 ```
 
-#### func classes
+#### func constructs
 
 ```rs
 /**
-Functional classes which work with and only with the declared data class.
-These classes "do" something with the data.
-QUESTION: Can / Should there be func classes which doo not rely on data? I believe so, this
-could be math classes for exaple. But when they do not rely on data they are independant
-from anything except their arguments... does this mean these func classes automatically
-become utility classes (e.g. final classes)? Huh, this can be nice...
+Functional constructs which work with and only with the declared data class.
+These cconstructs "do" something with the data.
+QUESTION: Can / Should there be func constructs which doo not rely on data? I believe so, this
+could be math constructs for exaple. But when they do not rely on data they are independant
+from anything except their arguments... does this mean these func constructs automatically
+become utility constructs (e.g. final constructs)? Huh, this can be nice...
 */
 func Grate requires(Claw claw):
     def grate():
@@ -836,11 +837,11 @@ func Stink requires(Fur fur):
         fur.fluffyness = fluffyness;
 ```
 
-#### entity classes
+#### entity constructs
 
 ```rs
 /**
-The entity class declares which components it consists of, it is a collection of functionality.
+The entity construct declares which components it consists of, it is a collection of functionality.
 With the functionality comes the data. If you want to be able to Grate,
 for example you have to include Claw as a data object too.
 */
@@ -875,7 +876,7 @@ entity Eagle:
 MAIN METHOD 
 */ 
 def main():
-    // To create an entity class object, its data has to be created beforehand before passing it in.
+    // To create an entity construct, its data has to be created beforehand before passing it in.
     cat := Cat(Claw(10, 4, 8), Fur(6.9, false), Vocal("meow"));
     dog := Dog(Fur(0.3, true), Vocal("wuff"));
     eagle := Eagle(Wing(true), Claw(8, 16, 10), Vocal("rääääh"));
@@ -904,9 +905,9 @@ def main():
     /**
     data can be used without an entity. This removes every possible functionality from the
     data, making it effectively to something like a struct. When using it this way all
-    fields should be visible from it 'data' classes shoult be easily distiguishable because
+    fields should be visible from its 'data' construct should be easily distiguishable because
     you simply cannot access the data of an entity directly. The data is only stored in the
-    data classes of the entity, making it only accessible by its functions. When using the
+    data constructs of the entity, making it only accessible by its functions. When using the
     data directly there is no functionality so you can use it directly. This is a gread
     differential factor...
     */
@@ -920,17 +921,17 @@ def main():
 
 Alltough this approach seems very messy at first glance it could provide many of the DOP
 benefits while still working a lot like OOP. For example, the "Cat" entity is what in OOP
-would be a "class". The data classes are the "class members". If you use data Wing, Claw
+would be a "class". The data constructs are the "class members". If you use data Wing, Claw
 and Vocal it could be seen as if you would use an Object of that type, being Wing, Claw or
-Vocal. The functionalty declared with the func classes would be part of the spreaded
+Vocal. The functionalty declared with the func constructs would be part of the spreaded
 objects, fly would be part of the Wing class, Grate part of the Claw class and so on. 
 
 BUT. What this approach brings to the table is very interesting.
 
-1. There is no data saved inside an entity. It is only a collection of pointers, pointing to the data and func "classes"
-2. Because the func classes are shared, they do not have to be part of every entity. A func "class" can be stored at one fixed spot in the Memory, with no need to save it in any instantiated object. Also, because it stays in the same place, this could be beneficial for CPU caches, because the same adresses would be called frequently.
+1. There is no data saved inside an entity. It is only a collection of pointers, pointing to the data and func constructs
+2. Because the func constructs are shared, they do not have to be part of every entity. A func "class" can be stored at one fixed spot in the Memory, with no need to save it in any instantiated object. Also, because it stays in the same place, this could be beneficial for CPU caches, because the same adresses would be called frequently.
 3. The func acts on a given data (Should only one func be able to change a data? This would need to be discussed further). This means that a given "type" of data, lets say every Claw Data, could be saved in memory in batches, where one "object" is saved after another. The idea: The "begin" of the Data batch could be the spot where the func is saved. Then every operation from the fixed spot from func could be operated with only a address offset. This can be really beneficial for optimization purposes
-4. Flexibility. You do not have to make big monolithic classes any more, you build the classes up from data and function modules.
+4. Flexibility. You do not have to make big monolithic constructs any more, you build entities up from data and function modules.
 5. I could imagine a func class could be used as some kind of interface, where every entity which has this func could be saved on an "object" of that type. Because when the entity uses a given func it is guaranteed that it has the given set of functions, like with an interface.
 6. This means no inheritance is needed. In OOP, when one object inherits from another object they are very similar to one another. In our approach, this would simply mean they have more funcs in common.
 7. Question: Is it useful to have an entity as a field inside the data or would that be kinda against the mentality of the DOP / OOP Hybrid?
@@ -938,18 +939,18 @@ BUT. What this approach brings to the table is very interesting.
 
 A detailed comparison of the DCP approach of flint and the OOP approaches in Java can be found in [[OOP vs DCP|OOP vs DCP]].
 
-All "classes" from the example above are small enough and easy enough to use that they
+All constructs from the example above are small enough and easy enough to use that they
 could all be located in a single file, lets call it `Animals.ft`. Inside this file the
 namespace should be set accordingly:
 
 ```rs
-namespace Animals:
+namespace Animals;
 
-// The data classes
+// The data constructs
 
-// The func classes
+// The func constructs
 
-// The entity classes
+// The entity constructs
 ```
 
 And in the main file, lets call it `Main.ft`, we could write:
@@ -961,7 +962,7 @@ def main():
     // THE METHOD BODY
 ```
 
-This way multiple classes and functionalities can easily be "packaged" into one file,
+This way multiple constructs and functionalities can easily be "packaged" into one file,
 forming a complete package. 
 
 In the main function (for me) it looks a lot like "normal" OOP, but in the background a
@@ -1017,9 +1018,41 @@ and on arguments would be
     - `assertArg( ARGUMENT , COND , MSG_IF_COND_FAILS )` or  
     - `assertArg!( ARGUMENT , COND , MSG_IF_COND_HOLDS )`.  
 
-but i think instead of making a separate function for negating the condition one can simply write it for himself by writing `assert( !COND , MSG_IF_COND_HOLDS )` instead of the `assert!(..)` function. I think this would be more beneficial and (for now) way easier.  
+but i think instead of making a separate function for negating the condition one can simply write it for himself by writing `assert( !COND , MSG_IF_COND_HOLDS )` instead of the `assert!(..)` function. I think this would be more beneficial and (for now) way easier.
 
 Assertions in general enable a lot of development-time hints through the lsp/compiler. For example, whenever they are used the lsp/compiler can check the conditions for the assertions. The conditions are linked directly to a given variable, thus setting this variable will always result in the same conditions being checked. This means, with assertions a programmer can assure, that he will _never_ call the constructor, or set variables with values which would violate the assertions. A simple Hint or even syntax error could be shown.
+
+##### shared data
+
+The keyword `shared` is used to singify that data is shared between entities. This means that this data
+
+1. Can not be initialized
+2. No constructor is allowed, because it cannot be initialized
+3. Every value needs to have a default value
+4. Is no longer local to a single entity, but shared, as the name suggests
+5. Is thread-save and equipped with mutex-locks
+
+```rs
+shared data SomeData:
+    int value = 0;
+    flint value2 = 0.0;
+```
+
+##### immutable data
+
+The keyword `immutable` is used to signify that data is immutable. It still is local to entities, but it cannot be changed when it has been initialized.
+
+```rs
+immutable data SomeData:
+    int value = 0;
+    flint value2 = 0.0;
+    SomeData(value, value2);
+
+def main():
+    data := SomeData(3, 4.2);
+    data.value = 7; // Will throw an error because immutable data cannot be changed
+    print(data.value2); // Will print '4.2' because the data can be acessed, but not changed
+```
 
 #### func
 
@@ -1211,9 +1244,10 @@ I think this would be even nicer.
 
 _DISCUSSION_: What if one data has to be completely default and the other only a few varibles have to be?
 
+
 ##### Extending from other Entities
 
-An Entity is just a collection of data and functionality. The Addition of `links` does not fundamentally change that, because links only redirect function calls.  
+An Entity is just a collection of data and functionality. The Addition of `links` does not fundamentally change that, because links only redirect function calls.
 So...what if any entity can be "extended" from any amount of other entities? This would just mean that all the entities data and func modules also have to be present on the extended entity.  
 To clarify the point, here is an Example (The "implementation" of the `data` and `func` modules is ignored here because the emphasis lies on entities themselves):
 
@@ -1305,8 +1339,11 @@ entity E2:
 
 At this point, it is unclear if the compiler and / or the LSP should shout an error or just a warning. I think a warning is more fitting in this case. The entity `E1` contains the *same* data and functionality as the entity `E2`. There is no valid reason i could think of, why `E2` should even exist, considering its basically just `E1` with a different name.  
 
-Checking for "inheritance" is done with the `has` keyword, just like with errors.  
-In the chapter [Flint Errors](#flint-errors) it is described how the `is` keyword works: `ERR_SET_1 is ERR_SET_2` evaluates to true, if the `ERR_SET_1` is a *superset* of the `ERR_SET_2`. The "inheritance" `has` keyword works in a similar way:
+##### The 'has' keyword
+
+Checking for "inheritance" is done with the `has` keyword, similar to the `is` keyword and its usage with errors.
+In the chapter [Flint Errors](#flint-errors) it is described how the `is` keyword works: `ERR_SET_1 is ERR_SET_2` evaluates to true, if the `ERR_SET_1` `is` a *superset* of the `ERR_SET_2`.
+For "inheritance" purposes, `has` works in a similar way. `ENTITY_1 has ENTITY_2` evaluates to true, when `ENTITY_1` is a superset of `ENTITY_2`, or other said `ENTITY_1` `has` all the data and func constructs of `ENTITY_2`, possible more. This means that *all* `data` **and** `func` constructs from `ENTITY_2` must be contained inside `ENTITY_1`.
 
 ```rs
 // The Position modules and entity
@@ -1920,6 +1957,26 @@ def main():
     (v1, v2) := g2.getValues();
     print(v1); // prints '4.5'
     print(v2); // prints 'ok'
+```
+
+### Limiting generics
+
+The amount of valid types in generic contexts can be limited by the use of the `where` keyword. The syntax to use this keyword is as follows:
+
+```rs
+data <dataName> '<' <TypeName> '>' where( [conditions] ): <body>
+```
+
+This makes the syntax more generalizable. Theoretically, there could be passed other conditions into the `where` statement, for example. The most easy and flexible in this case would be the `has` keyword defined [here](#extending-from-other-entities). It is used to define whether an entity "inherits" from another entity, e.g. it forms a **superset** of the other entity. It feels natural in restricting generic types.
+
+```rs
+data SomeData:
+    int value;
+    flint something;
+    SomeData(value, something);
+
+data SomeOtherData<T> where(T has SomeData):
+    // The Body
 ```
 
 ## Variants
