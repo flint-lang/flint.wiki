@@ -127,7 +127,52 @@ This is where the `Incremental` comes from in DIMA. Now lets look at the case wh
 
 As time goes on, the data becomes more and more fragmented through many data blocks. To counter this, defragmentation is used. This is why the "ARC" counter in the data head is needed. A simple rule is applied: When there are less total allocated data objects than space in the biggest data block, an defragmentation is initialized. The defragmentation packs the data slots more densly together and removes empty spaces and then deletes the biggest block. The defragmentation will be done automatically, so developers do not need to worry about it. 
 
+
 ## Entities
+
+An entity works similar in memory to data, but its structure is generally different from data structures. Entities *share* functionality but each entity has its own data. This makes the size of entities very predictable: The Size of an entity is directly correlating to the number of used data constructs, e.g. data references. The entity does not store the data itself, it only stores the *references* to that data. Because a reference, e.g. a pointer does have a fixed size of 64 Bits in Flint, this means that the actual size each entity occupies in memory is $8 Bytes \times n$, where $n$ is the number of different data constructs used in the entity. Here, an example:
+
+```rs
+data Position:
+    int x = 0;
+    int y = 0;
+    int z = 0;
+    Position(x, y, z);
+
+data Target:
+    Position position;
+    int distance = INF;
+    Target(position, distance);
+entity Player:
+    data:
+        Position, Target;
+    func:
+        ...
+    Player(Position, Target);
+```
+
+In this case, the Position data itself has the size of `12 Bytes`. The Target data has a size of `12 Bytes` too (64 Bit pointer + 32 Bit Integer). The entity itself does however have a size of `16 Bytes` in memory (2 × 64 Bit Pointer).
+
+Similar to `data`, entities are separated in `slots`, `blocks` and one `head`. The slot itself consists of 1 Bit for the empty flag, followed by 7 unused flag bits, and the rest is the size of the entity itself. This structure is crucial, as the CPU loads everything from memory in Bytes, not directly in Bits. This way, each slot stays easily divisible by the CPU.
+
+The `entity block` works works exactly the same like the `data block` and has the same bit pattern as it. 
+
+The `entity head` has a very different bit pattern than the one used in data. Instead of saving the `default state` of data, the entity head saves references to the `funcs`, because a single `func` can be used in multiple entities, not only in a single one. This ensures that each `func` is only saved once, and referenced when needed. The bit pattern of a single `entity head` is described below:
+
+| Data Count (16 Bit) | Func Count (16 Bit) | Block Count (32 Bit) | "ARC" (32 Bit) | Func References (variable) | Block Slots (variable) |
+|---------------------|---------------------|----------------------|----------------|----------------------------|------------------------|
+
+The `Data Count` is a 16 Bit number saving how many different data objects are referenced by each entity. This number times 8 equals the amount of bytes needed to store a single entity in memory.
+
+The `Func Count` is a 16 Bit number saving how many different func constructs are used by the entity. It is limited to 16 Bits just like the data count, because an entity referencing more than 65.536 data or func constructs...well, it is needless to say that at that point something went wrong.
+
+The `Block Count`, just like in the entity head, is a 32 Bit number saving how many active blocks are allocated and active.
+
+The `"ARC"` variable works just like in the `data head`. It stores how many entities are initialized in total.
+
+After that come the func references, referencing the functionality which is shared amongst all entities. 
+
+And lastly, exactly like in the `data head`, come the block slots, where each slot is a single empty bit followed by the reference to the block.
 
 
 # Weak References
