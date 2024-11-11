@@ -2,6 +2,15 @@
 
 - [ARC: Automatic Reference Counter](#arc-automatic-reference-counter)
 - [DIMA: Dynamic Incremental Memory Allocation](#dima-dynamic-incremental-memory-allocation)
+    - [Data Slot](#data-slot)
+        - [Empty Flag](#empty-flag)
+        - [Array Flag](#array-flag)
+        - [Shared Flag](#shared-flag)
+        - [Immutable Flag](#immutable-flag)
+    - [Data Block](#data-block)
+    - [Data Head](#data-head)
+    - [DIMA Explained](#dima-explained)
+        - [Defragmentation](#defragmentation)
 - [Weak References](#weak-references)
 
 
