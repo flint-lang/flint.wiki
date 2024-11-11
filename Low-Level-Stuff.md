@@ -143,6 +143,7 @@ data Target:
     Position position;
     int distance = INF;
     Target(position, distance);
+
 entity Player:
     data:
         Position, Target;
