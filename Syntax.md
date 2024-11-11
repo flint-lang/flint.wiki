@@ -81,6 +81,10 @@
 - [Future Language Constructs](#future-language-constructs)
     - [Unsafe Block](#unsafe-block)
     - [Extern Calls](#extern-calls)
+- [Low Level](#low-level)
+    - [DIMA: Dynamic Incremental Memory Allocation](#dima-dynamic-incremental-memory-allocation)
+    - [ARC: Atomic Reference Counter](#arc-atomic-reference-counter)
+    - [Weak References](#weak-references)
 
 # General file requirements
 
@@ -2313,3 +2317,14 @@ def swapArrayOrderSwap(int[] arr) -> int[]:
 ## Unsafe Block
 
 ## Extern Calls
+
+
+# Low Level
+
+## DIMA: Dynamic Incremental Memory Allocation
+
+## ARC: Atomic Reference Counter
+
+Flint does *not* use a GC.
+
+## Weak References
