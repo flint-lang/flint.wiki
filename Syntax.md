@@ -84,7 +84,9 @@
         - [Using the swap operator efficiently](#using-the-swap-operator-efficiently)
 - [Libraries](#libraries)
     - [Flint Repository](#flint-repository)
+    - [Flint Unstable Repository](#flint-unstable-repository)
     - [Flint User Repository](#flint-user-repository)
+    - [Local Repository](#local-repository)
 
 # General file requirements
 
