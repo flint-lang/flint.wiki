@@ -82,6 +82,9 @@
         - [Jagged Arrays](#jagged-arrays)
         - ['for all' operator](#for-all-operator)
         - [Using the swap operator efficiently](#using-the-swap-operator-efficiently)
+- [Libraries](#libraries)
+    - [Flint Repository](#flint-repository)
+    - [Flint User Repository](#flint-user-repository)
 
 # General file requirements
 
@@ -2364,3 +2367,63 @@ def swapArrayOrderSwap(int[] arr) -> int[]:
         arr[i] <-> arr[biggestIdx - i]
     return arr;
 ```
+
+
+# Libraries
+
+A library is sinply a collection of files with a main enty point. This entry point, in many cases, is a single namespace, most of the times the name of the library.
+
+The goal for all repositories is to make the collaboration-barrier as low as possible. This works by separaring flint into three main repositorys:
+- Flint Repo: Here, only approved and stable libraries which are highly useful, find their place
+- Flint Unstable Repo: Here, the newest versions of approved libraries from the Flint Repo can be found.
+- Flint User Repo: Here, everyone can upload their own libraries. No approval or regulations will take place here. If projects become goof / popular / big enough they will eventually get into the other repos.
+
+I have a system similar to `nix` in mind for these repositories. The repositories and **all libraries in them** are **required** to be open source. The repository will be the bridge between developers. The community will gros fast through the repositories. 
+
+I wonder why this repository system worked so well for linux for so many years now, yet it has not been standardized for programming languages as well.
+
+No duplicate library names are allowed in any repo.
+
+A repository browser similar to [nixpkgs](https://search.nixos.org/packages) will be available. But, every library needs to have a small description paragraph describing what the library is and what it is used for. In the browser, libraries should be searchable `by name` and `by keyword` (a word in the description text).
+
+To centralize libraries and making them easily accessible and contributable by the community, it will make great libraries by themselves. This reduces the load on the Flint developers to **create every library themselves**.
+
+## Flint Repository
+
+To import a library from the flint repository, simply type
+
+```rs
+import flint.<library-name>;
+```
+
+The flint repo houses the most important repositorys of flint. This repository is regulated and libraries inside it are approved. This keeps the library clean. 
+
+
+## Flint Unstable Repository
+
+To import a library from zhe flint unstable repository, simply type
+
+```rs
+import flint.unstable.<library-name>;
+```
+
+The unstable library will contain the newest version of every library from the stable repository. This means that here, the newest features of libraries will be found, but they are potentially unfinished, buggy or, as the name suggests, `unstable`. In general, it should be avoided to use the unstable branch for production or serious projects. But thid repository is very useful, especially in collaborations, where libraries depend on each other and they work together on new features.
+
+## Flint User Repository
+
+To import a library from the flint user repository, simply type
+
+```rs
+import flint.user.<library-name>;
+```
+
+The Flint User Repository houses all the libraries from all the users, potentially filling nieches or edge cases. Also, users often create very good libraries.
+
+## Local Repository
+
+In bigger projects it might be beneficial to host a library repository on your own. Therr are tools available to do so. In the settings, the link to the repository must be declared. After that initial setup, the local repository can simply be acessed with
+
+```rs
+import local.<library-name>;
+```
+
