@@ -163,18 +163,45 @@ The `entity head` has a very different bit pattern than the one used in data. In
 | Data Count (16 Bit) | Func Count (16 Bit) | Block Count (32 Bit) | "ARC" (32 Bit) | Func References (variable) | Block Slots (variable) |
 |---------------------|---------------------|----------------------|----------------|----------------------------|------------------------|
 
-The `Data Count` is a 16 Bit number saving how many different data objects are referenced by each entity. This number times 8 equals the amount of bytes needed to store a single entity in memory.
+**The `Data Count`** is a 16 Bit number saving how many different data objects are referenced by each entity. This number times 8 equals the amount of bytes needed to store a single entity in memory.
 
-The `Func Count` is a 16 Bit number saving how many different func constructs are used by the entity. It is limited to 16 Bits just like the data count, because an entity referencing more than 65.536 data or func constructs...well, it is needless to say that at that point something went wrong.
+**The `Func Count`** Is a 16 Bit number saving how many different func constructs are used by the entity. It is limited to 16 Bits just like the data count, because an entity referencing more than 65.536 data or func constructs...well, it is needless to say that at that point something went wrong.
 
-The `Block Count`, just like in the entity head, is a 32 Bit number saving how many active blocks are allocated and active.
+**The `Block Count`**: Just like in the entity head, is a 32 Bit number saving how many active blocks are allocated and active.
 
-The `"ARC"` variable works just like in the `data head`. It stores how many entities are initialized in total.
+**The `"ARC"` variable**: Works just like in the `data head`. It stores how many entities are initialized in total.
 
 After that come the func references, referencing the functionality which is shared amongst all entities. 
 
 And lastly, exactly like in the `data head`, come the block slots, where each slot is a single empty bit followed by the reference to the block.
 
+## Arrays
+
+Flint focuses more on the use of rectangle arrays rather than dynamic lists, alltough they do exist too. 
+When an array gets created, the data head first checks if a block has enough empty slots to save the array. When it has enough free blocks, it then checks one slot after another, but only checks the empty bit. Through incrementing a variable every time the slot is continuously empty, it can easily be checked if the array fits inside the block.
+
+Now, there are two possibilities. When the block has enough slots, even though they are not continuous, a defragmentation could be started before saving the array in the block, or, it could be moved to the next head and done again. If no block has enough free continuous slots, a new block gets created.
+
+The array itself is saved as follows:
+
+| Block Reference (64 Bit) | Array Size (32 Bit) | Index Offset (32 Bit) | Dimension Count (32 Bit) | Slice Length (32 Bit) |
+|---|---|---|---|---|
+
+In Flint, an array does always have the same size, no matter what. It only has the size of 192 Bits or 24 Bytes. Followed are the components of the array:
+
+- **Block Reference (64 Bit)**: The reference to the `block` the array is stored inside
+- **Array Size (32 Bit)**: The size of the array (number of elements)
+- **Index Offset (32 Bit)**: The index at which the array starts in the `block`
+- **Dimension Count (32 Bit)**: The number of dimensions of the array
+- **Slice Length (32 Bit)**: The length of each array slice
+
+Resizing of the array becomes very efficient too, because only the data slot infront or after the array slices would have to move to another slot, and boom the slot becomes free for the array, making array resizes potentially even faster and more efficient than even in C.
+
+The edge case would be when the array is saved in the beginning or the end of a block.
+
+Inside the block, in every slot that is being occupied by an array the array bit is flipped. One additional memory rulr id, that **no** arrays are allowed to be adjacent, e.g. between two arrays inside a block there has to be at least one non-array slot. This keeps separating arrays inside the block simpler.
+
+Arrays are saved continuously in row-major format.
 
 # Weak References
 
