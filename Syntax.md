@@ -2394,7 +2394,7 @@ To centralize libraries and making them easily accessible and contributable by t
 
 To import a library from the flint repository, simply type
 
-```rs
+```py
 import flint.<library-name>;
 ```
 
@@ -2405,7 +2405,7 @@ The flint repo houses the most important repositorys of flint. This repository i
 
 To import a library from zhe flint unstable repository, simply type
 
-```rs
+```py
 import flint.unstable.<library-name>;
 ```
 
@@ -2415,7 +2415,7 @@ The unstable library will contain the newest version of every library from the s
 
 To import a library from the flint user repository, simply type
 
-```rs
+```py
 import flint.user.<library-name>;
 ```
 
@@ -2425,7 +2425,7 @@ The Flint User Repository houses all the libraries from all the users, potential
 
 In bigger projects it might be beneficial to host a library repository on your own. Therr are tools available to do so. In the settings, the link to the repository must be declared. After that initial setup, the local repository can simply be acessed with
 
-```rs
+```py
 import local.<library-name>;
 ```
 
