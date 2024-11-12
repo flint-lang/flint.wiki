@@ -13,6 +13,7 @@
     - [DIMA Explained](#dima-explained)
         - [Defragmentation](#defragmentation)
     - [Entities](#entities)
+- [Arrays](#arrays)
 - [Weak References](#weak-references)
 
 
@@ -202,6 +203,8 @@ The edge case would be when the array is saved in the beginning or the end of a 
 Inside the block, in every slot that is being occupied by an array the array bit is flipped. One additional memory rulr id, that **no** arrays are allowed to be adjacent, e.g. between two arrays inside a block there has to be at least one non-array slot. This keeps separating arrays inside the block simpler.
 
 Arrays are saved continuously in row-major format.
+
+Array slots are only referenced by the array itself. Referencing of array-elements **is not possible**. When writing `array[idx] = someEntity;`, the dntities values are `copied into` the array. This means, that no array can reference constructs outside the array. If referencing is needed, lists should be used. But by denying referencrs, it can be adsured that arrays are saved in row-major format while allowing complex data types in arrays.
 
 # Weak References
 
