@@ -176,4 +176,13 @@ After that come the func references, referencing the functionality which is shar
 And lastly, exactly like in the `data head`, come the block slots, where each slot is a single empty bit followed by the reference to the block.
 
 
-# Weak References
+# Weak Refertypes
+
+A weak reference is an pointer to an object where the ARC is not incremented through the reference. This means, that `circular references` are avoifed when using weak references for things like linked lists.
+But because the reference does not increase the reference counter, it very well could be that the object the reference points to could already be freed from memory and a `nullpointer` would be the result.
+
+To handle this, flint uses a clever trick based on two facts:
+1. Only `data` and `entity` constructs can be references by the programmer, as there are no raw pointers in the language.
+2. These constructs are stored inside `slots` because of the DIMA memory strategy.
+
+Each slot has an empty bit, which is used for `Opt` types. This means, that the simple solution for circular references is, to make it **mandatory** to wrap such a reference inside a `Opt` type.
