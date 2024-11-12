@@ -176,7 +176,7 @@ After that come the func references, referencing the functionality which is shar
 And lastly, exactly like in the `data head`, come the block slots, where each slot is a single empty bit followed by the reference to the block.
 
 
-# Weak Refertypes
+# Weak References
 
 A weak reference is an pointer to an object where the ARC is not incremented through the reference. This means, that `circular references` are avoifed when using weak references for things like linked lists.
 But because the reference does not increase the reference counter, it very well could be that the object the reference points to could already be freed from memory and a `nullpointer` would be the result.
