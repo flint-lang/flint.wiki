@@ -2429,3 +2429,6 @@ In bigger projects it might be beneficial to host a library repository on your o
 import local.<library-name>;
 ```
 
+Building a good and great local repository over time is great for companies, which can reuse already built libraries between projects and slowly build up a repository that becomes bigger and bigger over time. The more libraries have been built and added to that repository, the more it works like playing LEGO: The building blocks have been created, and the fun part is bringing the parts together.
+
+This is not only great for companies, but for individuals as well. Self-written libraries can be used throughout many projects, instead of rewriting everything from scratch for every new project (which happens a lot).
