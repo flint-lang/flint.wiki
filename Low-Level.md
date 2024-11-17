@@ -17,10 +17,10 @@
         - [Functions](#functions)
     - [Arrays](#arrays)
 - [Weak References](#weak-references)
-[SIMD](#simd)
+- [SIMD](#simd)
     - [The Grouping Operator](#the-grouping-operator)
     - [par_for](#par-for)
-
+- [Avoiding LLVM](#avoiding-llvm)
 
 # ARC: Automatic Reference Counter
 
@@ -321,3 +321,24 @@ If at least one of these conditions is not met, the `par_for` loop will be execu
 The given set of rules above can only be broken when the third rule is broken. Only in this case, the fallback happens. This is, bevause the first two conditions *are crucial to concurrency too*. An example could be that we have an array of data modules, where each data module holds some more data. This would result in a *pointer call* to get the data saved inside the outer data. This means that this loop is no longer executable using SIMD, but with the concurrent fallback only.
 
 When multiple instructions are made inside the loop, multiple SIMD calls are being made with the results of the previous instruction as inputs for the next instruction.
+
+
+# Avoiding LLVM
+
+Flint becomes more and more **distinct** and **different** to other languages and the similarities become less and less. Within this file, i have talked about *a lot* of memory enhancements, changes and more for Flint as a whole. This makes Flint inherently different from other languages using LLVM, thus compatability with the LLVM backend will become increasingly hard, as the project grows. This is why i think we should ditch LLVM completely. Below i provide a few reasons on why this would be beneficial:
+
+1. LLVM focuses on AST calls and AST Optimizations. Through Flint's very nature of being modular, this Optimization is becoming difficult to implement. A function is pre-allocated and saved to memory directly, which means that the lowest level of optimization is on a *per-function basis*, not on a AST of multiple functions.
+2. Ditching the **Stack** and **Heap** entirely is hard with LLVM, as all languages and all LLVM functions are built around the idea of Stack and Heap.
+3. The custom memory management via DIMA is very hard to achieve with LLVM, also because of the second reason.
+4. The prototype and proof-of-concept can be achieved far easier and quicker without LLVM, eliminating the need to learn a whole ecosystem that may not even fit our needs for Flint.
+5. Through the DIMA-Tree structure of memory, precompiled functions and other clever memory optimizations, a feature can be implemented to **save the whole program state** to memory. The "default" values of functions are already stored in the compiled program. This could lead to other innovations for savegames or saving and resuming simulations. This idea will show its reliance throughought the development of the language.
+6. LLVM's strength is to provide a **unified** language behind the scenes. As Flint is **very different** to other languages, this unifying very well could be a major source of headache.
+
+## How to use LLVM nonetheless
+
+I recommend creating a **custom compiler** for Flint, which uses LLVM only **sparingly**. The only area where LLVM is, and can still be, beneficial is when optimizing and compiling the code to machine code. This means that LLVM could be implemented in a way that **each function will be compiled on its own** through LLVM to machine code, which then is saved in the functions structure in the "Code Section". This approach will utilize the benefits of LLVM while also keeping the rest of the compile process LLVM-free.
+
+Even if the compiler would be slow at first, it does not matter. The compiler itself will be written in C++ to make compilation of function calls easier with LLVM.
+
+
+This needs to be discussed. Maybe we find ourselves finding that LLVM can be used, other than thought initially. But to create a quick prototype, LLVM could and should be ditched entirely (at least for now).
