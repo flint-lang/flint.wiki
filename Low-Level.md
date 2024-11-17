@@ -13,7 +13,8 @@
     - [DIMA Explained](#dima-explained)
         - [Defragmentation](#defragmentation)
     - [Entities](#entities)
-- [Arrays](#arrays)
+    - [Func](#func)
+    - [Arrays](#arrays)
 - [Weak References](#weak-references)
 - [Functions](#functions)
 - [SIMD](#simd)
@@ -180,6 +181,10 @@ After that come the func references, referencing the functionality which is shar
 
 And lastly, exactly like in the `data head`, come the block slots, where each slot is a single empty bit followed by the reference to the block.
 
+
+## Func
+
+
 ## Arrays
 
 Flint focuses more on the use of rectangle arrays rather than dynamic lists, alltough they do exist too. 
@@ -221,7 +226,30 @@ To handle this, flint uses a clever trick based on two facts:
 
 Each slot has an empty bit, which is used for `Opt` types. This means, that the simple solution for circular references is, to make it **mandatory** to wrap such a reference inside a `Opt` type.
 
+
 # Functions
+
+Functions are an interesting topic in flint's design. In flint, a function can return multiple variables, and can have multiple arguments passed to it. But, unlike in OOP, functions are *shared* between many entitied, namingly those who implement the `func` in which the function is contained.
+
+Because functions are shared, flint can *preallocate local variables* of functions. The function is saved in memory with these preallocated local variables. This makes accessing and mutating local variables of the function very cache-efficient, while not introducing too much memory overhead, as functions and `func` constructs are inherently designed to be **reusable** and **modular**.
+
+A function is stored in memory as follows:
+
+| Call Adress (64 Bit) | Function Length (64 Bit) | Code Length (64 Bit) | Code Section (variable) | Arguments (variable) | Local Variables (variable) | Return Values (variable) |
+|---|---|---|---|---|---|---|
+
+- **Call Adress (64 Bit)**: The pointer to the adress the function was called from.
+- **Function Length (64 Bit)**: The space the whole functions structure is taking up in memory.
+- **Code Length (64 Bit)**: The length of the code that will be executable. The references to the arguments, variables and return elements are made by offsets within the instructions. 
+- **Code Section (variable)**: This houses the compiled machine code which will be executed when the function is called.
+- **Arguments (variable)**: The arguments for the function call. This could either be primitives or pointer to more complex structures, nothing else.
+- **Local Variables (variable)**: The space needes for local variables. Each local variable of the function has a fixed position inside the functions structure. If it is a primitive, it is saved directly here. Complex data structures referenced within the functions are saved as 64 Bit pointer.
+- **Return Values (variable)**: Here the return variables are saved. The first return variable **always** is an error type, meaning a pointer. After that the other return values are saved.
+
+All functions are pre-allocated in Flint on program startup. When calling a function, the whole structure of the function gets cloned. This makes concurrenct calling of functions both easier, safer and faster. If only primitive types are used as local variables inside the functions, all operations insode the functions can be executed without a single reference to somewhere else outside the function, meaning that function calls are kore or less inherently performant. 
+
+Through copying the structure, recursive calls of functions and concurrency are allowed by default.
+
 
 # SIMD
 
