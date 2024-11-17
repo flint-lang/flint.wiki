@@ -198,6 +198,10 @@ A `func` is stored in memory as follows:
 - **Function offsets (32 Bit * n)**: The function offsets is a collection of n offsets (32 Bit), where n is the number of functions saved in the func. Each offset points to the starting block of the function inside the next section.
 - **The Functions (variable)**: Here, all the actual functions are stored.
 
+Through the offset-structure inside the `func`, a *consistent* call latency is implemented. Lets say a `func` has 3 different functions. If the second function wants to be called, the `func` will be called and passed a number which represents the index of the function. Then, the offset field of that index is inspected and finally, the function field itself is found. Because the first number in the function definition is its size, the callee knows exactly which bytes to copy to get the complete function (arguments, such as the data references, are set after copying).
+
+This procedure ensures that each function call takes the same amount of time, no matter how many functions are declared inside a given `func`.
+
 ### Functions
 
 Functions are an interesting topic in flint's design. In flint, a function can return multiple variables, and can have multiple arguments passed to it. But, unlike in OOP, functions are *shared* between many entitied, namingly those who implement the `func` in which the function is contained.
