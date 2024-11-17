@@ -15,6 +15,10 @@
     - [Entities](#entities)
 - [Arrays](#arrays)
 - [Weak References](#weak-references)
+- [Functions](#functions)
+- [SIMD](#simd)
+    - [The Grouping Operator](#the-grouping-operator)
+    - [par_for](#par-for)
 
 
 # ARC: Automatic Reference Counter
@@ -216,3 +220,58 @@ To handle this, flint uses a clever trick based on two facts:
 2. These constructs are stored inside `slots` because of the DIMA memory strategy.
 
 Each slot has an empty bit, which is used for `Opt` types. This means, that the simple solution for circular references is, to make it **mandatory** to wrap such a reference inside a `Opt` type.
+
+# Functions
+
+# SIMD
+
+SIMD (Singe Instruction, Multiple Data) is a powerful calculation method used primarily for vector and array operations. With SIMD, a single instruction is executed on multiple data elements simultaniously. The calculation on many data elements is done within a single cycle in parallel and not in sequence.
+
+As specified, these types of operations occur most likely on vector operations and array manipulations. And Flint does provide (implicit) SIMD capabilities to execute SIMD instructions.
+
+Flint does provide two destinct syntactic declarations, for which SIMS can be executed simultaniously.
+
+## The Grouping Operator
+
+The grouping operator inherently is beneficial for vectorized SIMD instructions without introducing much load on the developer themselves.
+
+Here an example:
+```rs
+data Vector3:
+    auto int x, y, z;
+    Vector3(x, y, z);
+
+int main():
+    vec := Vector3(1, 2, 3);
+
+    // Grouping operator '()'
+    vec.(x, y, z) *= 3;
+```
+
+In this case, the grouping operator inizially was created to simplify data access of multiple elements on a data module. Only afterwards, it's potential for performance was found. This line, for example, will execute the instruction to multiply each element in the group by three and then the results are saved on the three data fields in the data module.
+
+For SIMD to work on grouping operators, some conditions have to be met:
+
+1. All elements of the group are required to have the same *primitive type*
+2. Only *primitive types* are allowed
+3. Each field is only allowed to be referenced once (`vec.(x, x)` is invalid, for example)
+
+With these rules, SIMD is applied automatic for grouping operators. Otherwise, the still very cache-efficient "normal" operation is made, for example with this swap, no instruction is made, the data is only moved around:
+
+```rs
+vec.(x, y, z) = vec.(y, z, x);
+```
+
+## par_for
+
+The second beneficial construct created for a different purpose is the `par_for` iteration loop. Unlike the "normal" for loop (`for i:= 0; i < ...; i++:`) the `par_for` loop exclusively works on iterator. It has the exact same syntax as the extended for loop, but will execute the operations with SIMD, if the following conditions are met:
+
+1. The loop is not allowed to write to variables outside the loops scope. Everything outside the loop is considered immutable.
+2. No other element of the array is allowed to be accessed; neither read nor write.
+3. Only operations on *primitive types* are allowed.
+
+If at least one of these conditions is not met, the `par_for` loop will be executed concurrently, which is slower than SIMD, but still faster than iterating sequentially. This means that, if SIMD is not appliccable, a concurrent fallback is provided.
+
+The given set of rules above can only be broken when the third rule is broken. Only in this case, the fallback happens. This is, bevause the first two conditions *are crucial to concurrency too*. An example could be that we have an array of data modules, where each data module holds some more data. This would result in a *pointer call* to get the data saved inside the outer data. This means that this loop is no longer executable using SIMD, but with the concurrent fallback only.
+
+When multiple instructions are made inside the loop, multiple SIMD calls are being made with the results of the previous instruction as inputs for the next instruction.
