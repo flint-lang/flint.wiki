@@ -188,14 +188,14 @@ The func construct is highly reusable. It acts upon data and houses functions.
 
 A `func` is stored in memory as follows:
 
-| Func Length (64 Bit) | Data Count (16 Bit) | Data Types (64Bit * N) | Function Count (16 Bit) | Function Offsets (variable) | The Functions (variable) |
+| Func Length (64 Bit) | Data Count (16 Bit) | Data Types (64 Bit * N) | Function Count (16 Bit) | Function Offsets (32 Bit * n) | The Functions (variable) |
 |---|---|---|---|---|---|
 
 - **Func Length (64 Bit)**: The total length od the
 - **Data Count (16 Bit)**: The number of `data` fields the `func` acts upon. This number is derectly declared by the number of data declarations in the `requires(...)` part.
-- **Data Types (variable)**: Here, the data types the func acts upon are declared explicitely. These types point to the `head` of each data type respectively. This fields size is 64 Bit × Number of Types.
+- **Data Types (64 Bit * N)**: Here, the data types the func acts upon are declared explicitely. These types point to the `head` of each data type respectively. This fields size is 64 Bit × Number of Types.
 - **Function Count (variable)**: The number of functions saved in the func.
-- **Function offsets (variable)**: The function offsets is a collection of n offsets (32 Bit), where n is the number of functions saved in the func. Each offset points to the starting block of the function inside the next section.
+- **Function offsets (32 Bit * n)**: The function offsets is a collection of n offsets (32 Bit), where n is the number of functions saved in the func. Each offset points to the starting block of the function inside the next section.
 - **The Functions (variable)**: Here, all the actual functions are stored.
 
 ### Functions
